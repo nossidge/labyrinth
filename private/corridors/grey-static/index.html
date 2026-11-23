@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Greyg Wallace">
+  <title>Fades of grey</title>
+  <style>
+    :root {
+      --block-size: 32px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      width: 100%;
+      height: 100%;
+      background-color: #030303;
+      overflow: hidden;
+    }
+
+    main {
+      display: grid;
+      width: 100vw;
+      height: 100vh;
+      grid-template-columns: repeat(auto-fill, minmax(var(--block-size), 1fr));
+      grid-template-rows: repeat(auto-fill, minmax(var(--block-size), 1fr));
+      gap: 1px;
+    }
+
+    .pixel {
+      background-color: #111111;
+    }
+
+    .pixel:hover {
+      background-color: #ff0040 !important;
+      box-shadow: 0 0 8px #ff0040;
+      z-index: 10;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('grey-static');
+
+    const main = document.getElementById('main');
+
+    const shadesOfGreyTheRoadToHighSaffron = [
+      '#050505', '#0a0a0a', '#0f0f0f', '#141414', '#191919', '#1e1e1e', '#232323',
+    ];
+
+    let totalPixelsOnScreen = 0;
+    let pixels = [];
+
+    function calculateTotalPixelsOnScreen() {
+      const cssStyle = getComputedStyle(document.documentElement);
+      const cellSize = parseInt(cssStyle.getPropertyValue('--block-size')) + 1;
+      const cols = Math.ceil(window.innerWidth / cellSize);
+      const rows = Math.ceil(window.innerHeight / cellSize);
+      return cols * rows;
+    }
+
+    function buildPixelsArray() {
+      const output = [];
+      for (let i = 0; i < totalPixelsOnScreen; i++) {
+        const pixel = document.createElement('a');
+        pixel.href = LAB.pageRandomiser.nextOne();
+        pixel.className = 'pixel';
+        main.appendChild(pixel);
+        output.push(pixel);
+      }
+      return output;
+    }
+
+    function init() {
+      main.replaceChildren();
+      totalPixelsOnScreen = calculateTotalPixelsOnScreen();
+      pixels = buildPixelsArray();
+    }
+
+    function tick() {
+      const amountToUpdate = Math.floor(totalPixelsOnScreen * 0.02);
+
+      for (let i = 0; i < amountToUpdate; i++) {
+        const index = LAB.randInt(0, totalPixelsOnScreen - 1);
+        const pixel = pixels[index];
+        pixel.style.backgroundColor = LAB.sample(shadesOfGreyTheRoadToHighSaffron);
+      }
+
+      setTimeout(tick, 40);
+    }
+
+    window.addEventListener('resize', init);
+
+    init();
+    tick();
+
+  </script>
+</body>
+
+</html>

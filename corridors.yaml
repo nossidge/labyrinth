@@ -2366,3 +2366,10 @@ corridors:
     tags: [mobile, nature]
     visual_description: >-
       A number of stacks of 6 to 8 balanced stones stand on a pale background, each stone a rounded organic shape in muted earthy tones of tan, khaki, grey and olive, set against a soft sky-and-ground gradient. Further cairns sit higher and smaller to suggest depth, and each casts a soft shadow at its base. Hovering over a stone makes the ones stacked above it wobble and drift. Clicking the ground adds a new cairn, and pressing any key adds one at a random spot. Each stone is a clickable link to a random corridor.
+  - id: grey-static
+    title: Grey Static
+    created: 2026-11-23 16:13
+    links: dynamic
+    tags: [abstract, mobile]
+    visual_description: >-
+      A full-screen grid of small square pixels on a black background. Each pixel starts as a very dark grey and slowly shifts between the shades, flickering sort of like a zoomed in dead TV static. Hovering over a pixel turns it red. Every pixel is a clickable link to a random corridor.

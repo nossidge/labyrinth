@@ -2373,3 +2373,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       A full-screen grid of small square pixels on a black background. Each pixel starts as a very dark grey and slowly shifts between the shades, flickering sort of like a zoomed in dead TV static. Hovering over a pixel turns it red. Every pixel is a clickable link to a random corridor.
+  - id: plus-cross
+    title: Plus Cross
+    created: 2026-11-24 15:01
+    links: dynamic
+    tags: [abstract, crt, mobile]
+    visual_description: >-
+      A full-screen grid of small pale plus signs on a black background. Every few seconds the pluses all rotate 45 degrees into crosses, then rotate back, with a staggered delay rippling across the grid. Hovering over a symbol turns it pink. Every symbol is a clickable link to a random corridor.

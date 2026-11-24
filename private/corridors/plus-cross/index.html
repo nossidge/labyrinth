@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Don't cross me">
+  <title>repeated addition</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      background-color: #111111;
+      justify-content: center;
+      align-items: center;
+    }
+
+    main {
+      display: grid;
+    }
+
+    .cell {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .plus {
+      position: relative;
+      transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1);
+    }
+
+    .plus.x {
+      transform: rotate(45deg);
+    }
+
+    .bar {
+      position: absolute;
+      background-color: #efeff5;
+      border-radius: 2px;
+    }
+
+    .bar.h {
+      height: 4px;
+      margin-top: -2px;
+      left: 0;
+      top: 50%;
+    }
+
+    .bar.v {
+      width: 4px;
+      margin-left: -2px;
+      top: 0;
+      left: 50%;
+    }
+
+    .cell:hover .bar {
+      background-color: #ff5b8a;
+      box-shadow: 0 0 8px rgba(255, 91, 138, 0.9);
+    }
+
+    #crt-scanlines {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+      background-size: 100% 2px, 3px 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="crt-scanlines"></div>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('plus-cross');
+
+    const main = document.getElementById('main');
+    let pluses = [];
+
+    const cellSize = 48;
+    const armSize = 36;
+
+    function init() {
+      main.replaceChildren();
+      pluses.length = 0;
+
+      const cols = Math.max(3, Math.floor(window.innerWidth / cellSize));
+      const rows = Math.max(3, Math.floor(window.innerHeight / cellSize));
+      main.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+      main.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const link = document.createElement('a');
+          link.href = LAB.pageRandomiser.nextOne();
+          link.className = 'cell';
+
+          const plus = document.createElement('div');
+          plus.className = 'plus';
+          plus.style.width = `${armSize}px`;
+          plus.style.height = `${armSize}px`;
+          plus.style.transitionDelay = `${((row + col) % 8) * 0.05}s`;
+
+          const h = document.createElement('div');
+          h.className = 'bar h';
+          h.style.width = `${armSize}px`;
+          const v = document.createElement('div');
+          v.className = 'bar v';
+          v.style.height = `${armSize}px`;
+          plus.appendChild(h);
+          plus.appendChild(v);
+
+          link.appendChild(plus);
+          main.appendChild(link);
+          pluses.push(plus);
+        }
+      }
+    }
+
+    let crossed = false;
+    function tick() {
+      crossed = !crossed;
+      for (const plus of pluses) {
+        plus.classList.toggle('x', crossed);
+      }
+    }
+
+    window.addEventListener('resize', init);
+
+    init();
+    setInterval(tick, 2500);
+
+  </script>
+</body>
+
+</html>

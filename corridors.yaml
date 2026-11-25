@@ -2380,3 +2380,10 @@ corridors:
     tags: [abstract, crt, mobile]
     visual_description: >-
       A full-screen grid of small pale plus signs on a black background. Every few seconds the pluses all rotate 45 degrees into crosses, then rotate back, with a staggered delay rippling across the grid. Hovering over a symbol turns it pink. Every symbol is a clickable link to a random corridor.
+  - id: isoimperial-blocks
+    title: Isoimperial Blocks
+    created: 2026-11-25 17:34
+    links: dynamic
+    tags: [abstract, mobile]
+    visual_description: >-
+      A full-screen isometric grid of SVG cubes. Each cube cycles its colour hue over time. A travelling wave makes each cube alternately bright at the top and right face, so they appear to flip over. Hovering over a cube face brightens it makes it glow. Each cube face is a clickable link to a random corridor.

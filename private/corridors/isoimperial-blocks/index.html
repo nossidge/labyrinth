@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+I already have a page named `isometric-blocks`...
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Isometric exorcise">
+  <title>Rubik Cute</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .face {
+      stroke: #000000;
+      stroke-width: 1;
+      transition: filter 0.15s ease;
+    }
+
+    a:hover .face {
+      filter: brightness(1.6) drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+    }
+  </style>
+</head>
+
+<body>
+  <svg id="svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('isoimperial-blocks');
+
+    const svg = document.getElementById('svg');
+
+    const CUBE_SIZE = 58;
+    const COS_30_DEG = Math.cos(Math.PI / 6);
+
+    const cubes = [];
+
+    function makeFace(points, cube, side) {
+      const anchor = LAB.svgElement('a', { 'xlink:href': LAB.pageRandomiser.nextOne() });
+      const polygon = LAB.svgElement('polygon', { class: 'face', points: points }, anchor);
+      svg.appendChild(anchor);
+      cube[side] = polygon;
+    }
+
+    function buildCube(cx, cy) {
+      const T = `${cx},${cy - CUBE_SIZE}`;
+      const UR = `${cx + COS_30_DEG * CUBE_SIZE},${cy - CUBE_SIZE / 2}`;
+      const LR = `${cx + COS_30_DEG * CUBE_SIZE},${cy + CUBE_SIZE / 2}`;
+      const B = `${cx},${cy + CUBE_SIZE}`;
+      const LL = `${cx - COS_30_DEG * CUBE_SIZE},${cy + CUBE_SIZE / 2}`;
+      const UL = `${cx - COS_30_DEG * CUBE_SIZE},${cy - CUBE_SIZE / 2}`;
+      const O = `${cx},${cy}`; // Origin
+
+      const cube = { cx, cy };
+      makeFace(`${T} ${UR} ${O} ${UL}`, cube, 'top');
+      makeFace(`${UR} ${LR} ${B} ${O}`, cube, 'right');
+      makeFace(`${UL} ${O} ${B} ${LL}`, cube, 'left');
+      cubes.push(cube);
+    }
+
+    function init() {
+      const dx = COS_30_DEG * CUBE_SIZE * 2;
+      const dy = CUBE_SIZE * 1.5;
+      for (let row = -1; row * dy < 1000 + CUBE_SIZE; row++) {
+        const offset = (row % 2 === 0) ? 0 : dx / 2;
+        for (let col = -1; col * dx < 1600 + CUBE_SIZE; col++) {
+          buildCube(col * dx + offset, row * dy);
+        }
+      }
+    }
+
+    let t = 0;
+    function tick() {
+      t += 0.01;
+      const hueBase = t * 20;
+      for (const cube of cubes) {
+        const flip = Math.sin(cube.cx * 0.012 + cube.cy * 0.014 - t * 1.5) > 0;
+        const hue = (hueBase + cube.cx * 0.15 + cube.cy * 0.2) % 360;
+        const topL = flip ? 26 : 72;
+        const rightL = flip ? 72 : 26;
+        cube.top.setAttribute('fill', `hsl(${hue}, 55%, ${topL}%)`);
+        cube.left.setAttribute('fill', `hsl(${hue}, 55%, 48%)`);
+        cube.right.setAttribute('fill', `hsl(${hue}, 55%, ${rightL}%)`);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    init();
+    tick();
+
+  </script>
+</body>
+
+</html>

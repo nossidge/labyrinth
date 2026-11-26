@@ -2387,3 +2387,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       A full-screen isometric grid of SVG cubes. Each cube cycles its colour hue over time. A travelling wave makes each cube alternately bright at the top and right face, so they appear to flip over. Hovering over a cube face brightens it makes it glow. Each cube face is a clickable link to a random corridor.
+  - id: pixel-heart
+    title: Pixel Heart
+    created: 2026-11-26 15:48
+    links: 16
+    tags: [abstract, mobile]
+    visual_description: >-
+      A pixel-art heart made from pink squares in a 5x5 grid. Hovering over a square changes the colour to a random pastel colour. Each of the squares is a clickable link to a random corridor.

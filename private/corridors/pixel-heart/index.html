@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Less than three">
+  <title>🩷</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #faf4ef;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart {
+      display: grid;
+      grid-template-columns: repeat(5, 42px);
+      grid-template-rows: repeat(5, 42px);
+    }
+
+    .heart a {
+      display: block;
+      width: 42px;
+      height: 42px;
+      background-color: #ee6b92;
+      transition: background-color 150ms ease;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="heart">
+    <!-- Row 1: 01010 -->
+    <div></div>
+    <a href="../index.html"></a>
+    <div></div>
+    <a href="../index.html"></a>
+    <div></div>
+    <!-- Row 2: 11111 -->
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <!-- Row 3: 11111 -->
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <!-- Row 4: 01110 -->
+    <div></div>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <a href="../index.html"></a>
+    <div></div>
+    <!-- Row 5: 00100 -->
+    <div></div>
+    <div></div>
+    <a href="../index.html"></a>
+    <div></div>
+    <div></div>
+  </main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('pixel-heart');
+
+    const BASE_COLOUR = '#ee6b92';
+
+    const PALETTE_POOL = [
+      '#f4845f', '#f7b267', '#f2c57c', '#95d5b2',
+      '#a8dadc', '#7fb7be', '#c8b6e2', '#b197fc',
+    ];
+    const paletteRandomiser = new LAB.CyclicRandomiser(PALETTE_POOL);
+
+    document.querySelectorAll('.heart a').forEach(square => {
+      square.addEventListener('mouseenter', () => {
+        square.style.backgroundColor = paletteRandomiser.nextOne();
+      });
+      square.addEventListener('mouseleave', () => {
+        square.style.backgroundColor = BASE_COLOUR;
+      });
+    });
+
+  </script>
+</body>
+
+</html>

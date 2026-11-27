@@ -2394,3 +2394,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       A pixel-art heart made from pink squares in a 5x5 grid. Hovering over a square changes the colour to a random pastel colour. Each of the squares is a clickable link to a random corridor.
+  - id: slanty-oblongs
+    title: Slanty Oblongs
+    created: 2026-11-27 16:36
+    links: dynamic
+    tags: [abstract, mobile]
+    visual_description: >-
+      Sixteen tall, slim oblong bars in bright colours (pink, amber, green, blue, purple, and orange) stand in a horizontal row on a black background, each randomly skewed and rotated so they lean at different angles. Hovering over a bar straightens it, makes it glow in its own colour, and stretches it slightly taller. Clicking the background or pressing any key Makes the bars tilt in different ways. Every bar is a clickable link to a random corridor.

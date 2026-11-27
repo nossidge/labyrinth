@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+These were originally going to be spotlights coming in from the top.
+They would highlight an emoji actor on a stage.
+But I built this as a prototype just drawing some rectangles and squidging them a bit.
+And it looks fine.
+And I'm tired today.
+So this is all you get.
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Slanty Donna">
+  <title>Oblong and Winding Road</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #101010;
+      overflow: hidden;
+    }
+
+    main {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+
+    a {
+      display: block;
+      width: 8vw;
+      height: 65vh;
+      margin: -1vw;
+      background: var(--colour);
+      transform: skewX(var(--skew)) rotate(var(--turn));
+      transition: .3s;
+      opacity: .8;
+    }
+
+    a:hover {
+      box-shadow: 0 0 30px var(--colour);
+      opacity: 1;
+      transform: skewX(0) rotate(0) scaleY(1.08);
+      z-index: 4;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('slanty-oblongs');
+
+    const main = document.getElementById('main');
+
+    const colours = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#8338ec', '#ff7b00'];
+
+    function init() {
+      main.replaceChildren();
+      for (let i = 0; i < 16; i++) {
+        const a = document.createElement('a');
+        a.href = LAB.pageRandomiser.nextOne();
+        a.style.setProperty('--colour', colours[i % colours.length]);
+        a.style.setProperty('--skew', `${LAB.rand(-10, 10)}deg`);
+        a.style.setProperty('--turn', `${LAB.rand(-10, 10)}deg`);
+        main.appendChild(a);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    init();
+
+  </script>
+</body>
+
+</html>

@@ -2401,3 +2401,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       Sixteen tall, slim oblong bars in bright colours (pink, amber, green, blue, purple, and orange) stand in a horizontal row on a black background, each randomly skewed and rotated so they lean at different angles. Hovering over a bar straightens it, makes it glow in its own colour, and stretches it slightly taller. Clicking the background or pressing any key Makes the bars tilt in different ways. Every bar is a clickable link to a random corridor.
+  - id: ransom-note
+    title: Ransom Note
+    created: 2026-11-28 18:02
+    links: dynamic
+    tags: [humour, mobile, skeuomorphic, text]
+    visual_description: >-
+      A page that generates a fake ransom note. Each word is rendered in a random font size, background and ink color and rotation. The text is generated from a template of demands which pairs a hostage (a hamster, a goldfish, a Tamagotchi) with a silly ransom, a meeting place, a time, and a threat. Hovering over a word straightens and enlarges its cut-out. Pressing a key regenerates the note. Each word is a clickable link to a random corridor.

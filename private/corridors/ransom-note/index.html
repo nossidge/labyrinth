@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Arthur Ransome">
+  <title>ЯΛⓝsᵒ𝕸 N𝑜tΞ</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      overflow: hidden;
+      padding: 30px 10px;
+      background: #6b6b60;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #paper {
+      position: relative;
+      width: min(720px, 96vw);
+      padding: min(50px, 7vh) min(30px, 5vw) min(46px, 6vh);
+      background: #f3efe2;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px);
+      box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.2);
+      transform: rotate(-0.8deg);
+    }
+
+    #paper::before {
+      position: absolute;
+      width: 90px;
+      height: 28px;
+      margin-left: -45px;
+      background: rgba(255, 255, 210, 0.55);
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.15);
+      content: "";
+      top: -14px;
+      left: 50%;
+      transform: rotate(2deg);
+    }
+
+    #note {
+      text-align: center;
+      line-height: 1.9;
+    }
+
+    .word {
+      display: inline-block;
+      margin: 6px 10px;
+      color: inherit;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .word:hover .cutting {
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      transform: rotate(0deg) scale(1.08) !important;
+    }
+
+    .cutting {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 -1px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+      line-height: 1.1;
+      font-weight: bold;
+      transition: transform 0.15s ease;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="paper">
+    <div id="note"></div>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('ransom-note');
+
+    const note = document.getElementById('note');
+
+    const FONTS = [
+      'Impact, "Arial Black", sans-serif',
+      '"Arial Black", Arial, sans-serif',
+      'Georgia, "Times New Roman", serif',
+      '"Times New Roman", Times, serif',
+      '"Courier New", Courier, monospace',
+      '"Comic Sans MS", "Comic Sans", cursive',
+      'Verdana, Geneva, sans-serif',
+      '"Brush Script MT", cursive',
+      '"Copperplate", "Copperplate Gothic Light", fantasy',
+      '"Trebuchet MS", sans-serif',
+      '"Lucida Console", Monaco, monospace',
+      '"Palatino Linotype", "Book Antiqua", Palatino, serif',
+    ];
+
+    const SNIPPETS = [
+      { bg: '#ffffff', ink: '#111111' },
+      { bg: '#111111', ink: '#ffffff' },
+      { bg: '#f6e64a', ink: '#111111' },
+      { bg: '#e02020', ink: '#ffffff' },
+      { bg: '#1c3f9e', ink: '#ffffff' },
+      { bg: '#ff8fc5', ink: '#111111' },
+      { bg: '#3fbf6b', ink: '#111111' },
+      { bg: '#eede9f', ink: '#8a1a1a' },
+      { bg: '#ff7a1a', ink: '#111111' },
+      { bg: '#dcdcdc', ink: '#222288' },
+      { bg: '#7a1fa0', ink: '#ffe94a' },
+      { bg: '#ffffff', ink: '#c01010' },
+    ];
+
+    const NOUNS = [
+      'HAMSTER', 'GOLDFISH', 'TAMAGOTCHI', 'HOUSEPLANT', 'GARDEN GNOME', 'RED STAPLER',
+      'SOURDOUGH STARTER', 'GAME BOY POCKET', 'GOOSEBUMPS BOOK', 'SPORTS DIRECT MUG',
+      'YOUTH CLUB POOL CHAMPION TROPHY', 'BESPOKE TEA COSY', 'SPICEWORLD ALBUM',
+      'BAG OF PICKLED ONION SPACE RAIDERS', 'FREDDO BAR', 'BEANO ANNUAL', 'SIXER CONKER',
+    ];
+    const AMOUNTS = [
+      '£20', 'FORTY EUROS', 'ONE MILLION POUNDS', 'ELEVEN BISCUITS', 'A REASONABLE SUM',
+      '£3.50', '500 AOL FREE TRIAL CDS', 'A BAG OF 2P COINS', 'THREE MAGIC BEANS',
+      'THE REST OF YOUR MEAL DEAL', 'ONE FLOPPY DISK',
+    ];
+    const CONTAINERS = [
+      'IN A BROWN PAPER BAG', 'IN UNMARKED NOTES', 'IN A LUNCHBOX', 'IN A JIFFY BAG',
+      'IN A CARRIER BAG', 'IN A BISCUIT TIN', 'IN A BRIEFCASE', 'IN SMALL CHANGE',
+    ];
+    const PLACES = [
+      'THE OLD MILL', 'THE BUS STOP', 'THE BIKE SHEDS', 'THE BIG TESCO', 'THE SWINGS',
+      'THE DUCK POND', 'THE VIDEO SHOP', 'PLATFORM 4', 'THE BINS', 'THE REC', 'THE PHONE BOX',
+      'THE CAR PARK', 'THE ALLOTMENTS', 'THE LEISURE CENTRE', 'THE BOTTOM OF THE GARDEN',
+    ];
+    const TIMES = [
+      'DAWN', 'BREAKFAST', 'ELEVENSES', 'NOON', 'FOUR TWENTY', 'TEATIME', 'DUSK', 'MIDNIGHT', 'QUARTER PAST', 'CLOSING TIME', 'SOMETIME TUESDAY',
+    ];
+    const WARNINGS = [
+      'NO COPS', 'NO FUNNY BUSINESS', 'TELL NO ONE', "DON'T BE LATE", 'WE ARE WATCHING',
+      'WE MEAN IT THIS TIME', 'COME ALONE', 'NO QUESTIONS', 'BRING A PEN', 'WEAR A HAT',
+      'THIS IS NOT A JOKE', 'DO NOT REPLY TO THIS NOTE',
+    ];
+    const THREATS = [
+      'OR ELSE', 'OR THE {NOUN} GETS IT', 'OR YOU WILL NEVER SEE IT AGAIN',
+      'OR WE START GETTING MESSY', 'OR IT GOES IN THE RIVER', 'OR WE TELL TEACHER',
+    ];
+
+    const TEMPLATES = [
+      'WE HAVE YOUR {NOUN}. IF YOU WANT TO SEE IT AGAIN BRING {AMOUNT} {CONTAINER} TO {PLACE} AT {TIME}. {WARNING}. {WARNING}.',
+      'YOUR {NOUN} IS SAFE. FOR NOW. LEAVE {AMOUNT} {CONTAINER} BEHIND {PLACE} BY {TIME}. {THREAT}. {WARNING}.',
+      'WE TOOK THE {NOUN}. YOU KNOW WHY. {AMOUNT}. {PLACE}. {TIME}. {WARNING}. {WARNING}.',
+      'LISTEN CAREFULLY. THE {NOUN} IS IN OUR POSSESSION. {AMOUNT} {CONTAINER} AT {PLACE} BEFORE {TIME} {THREAT}. {WARNING}.',
+      'DO NOT PANIC. YOUR {NOUN} IS FINE. WE ARE FEEDING IT. BRING {AMOUNT} TO {PLACE} AT {TIME} AND IT COMES HOME. {WARNING}.',
+    ];
+
+    const POOLS = {
+      NOUN: NOUNS, AMOUNT: AMOUNTS, CONTAINER: CONTAINERS, PLACE: PLACES,
+      TIME: TIMES, WARNING: WARNINGS, THREAT: THREATS,
+    };
+
+    // `guard` is not necessary now that I've finalised the templates.
+    // But I'm going to keep it, in case I reuse this code elsewhere.
+    function fill(template) {
+      let output = template;
+      let guard = 0;
+      while (/\{(\w+)\}/.test(output) && guard++ < 100) {
+        output = output.replace(/\{(\w+)\}/, (_, key) => LAB.sample(POOLS[key]));
+      }
+      return output;
+    }
+
+    function fontScale() {
+      const smallest = Math.min(window.innerWidth, window.innerHeight);
+      return Math.max(0.4, Math.min(1, smallest / 640));
+    }
+
+    function makeCutting(text) {
+      const cutting = document.createElement('span');
+      cutting.className = 'cutting';
+      cutting.textContent = text;
+      const snippet = LAB.sample(SNIPPETS);
+      cutting.style.background = snippet.bg;
+      cutting.style.color = snippet.ink;
+      cutting.style.fontFamily = LAB.sample(FONTS);
+      cutting.style.fontSize = `${Math.round(LAB.randInt(24, 46) * fontScale())}px`;
+      cutting.style.transform = `rotate(${LAB.rand(-9, 9)}deg) translateY(${LAB.rand(-4, 4)}px)`;
+      if (LAB.chance(0.3)) cutting.style.fontStyle = 'italic';
+      if (LAB.chance(0.2)) cutting.style.textTransform = 'lowercase';
+      if (LAB.chance(0.25)) cutting.style.borderRadius = `${LAB.randInt(2, 12)}px 0 ${LAB.randInt(2, 12)}px 0`;
+      return cutting;
+    }
+
+    function makeWord(word) {
+      const a = document.createElement('a');
+      a.className = 'word';
+      a.href = LAB.pageRandomiser.nextOne();
+      let i = 0;
+      while (i < word.length) {
+        const len = LAB.chance(0.2) ? LAB.randInt(2, 4) : 1;
+        a.appendChild(makeCutting(word.slice(i, i + len)));
+        i += len;
+      }
+      return a;
+    }
+
+    function init() {
+      note.replaceChildren();
+      const text = fill(LAB.sample(TEMPLATES));
+      text.split(/\s+/).filter(Boolean).forEach(word => {
+        note.appendChild(makeWord(word));
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    init();
+
+  </script>
+</body>
+
+</html>

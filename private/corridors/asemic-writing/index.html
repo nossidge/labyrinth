@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+https://en.wikipedia.org/wiki/Asemic_writing
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Asemic and Old Lace">
+  <title>Asemic writing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f7f2e2;
+      background-image:
+        linear-gradient(90deg,
+          transparent 78px,
+          rgba(214, 92, 92, 0.55) 78px,
+          rgba(214, 92, 92, 0.55) 80px,
+          transparent 80px),
+        repeating-linear-gradient(transparent 0px,
+          transparent 33px,
+          rgba(120, 160, 200, 0.55) 33px,
+          rgba(120, 160, 200, 0.55) 34px);
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .word {
+      position: absolute;
+      transition: background-color 0.2s ease;
+    }
+
+    .word:hover {
+      background-color: rgba(255, 235, 59, 0.55);
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="links"></div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('asemic-writing');
+
+    const links = document.getElementById('links');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const INK_COLOUR = 'rgba(28, 44, 110, 0.9)';
+    const PARAGRAPH_LINES_MIN = 2;
+    const PARAGRAPH_LINES_MAX = 5;
+    const WRITE_SPEED = Infinity;
+    const LINE_HEIGHT = 34;
+    const LINE_LIFT = 2;
+
+    let words = [];
+    let writeIndex = 0;
+
+    function init() {
+      canvas.width = Math.min(window.innerWidth, screen.width);
+      canvas.height = Math.min(window.innerHeight, screen.height);
+      links.replaceChildren();
+      words = [];
+      writeIndex = 0;
+
+      const left = 96;
+      const right = canvas.width - 40;
+      const bottom = canvas.height - 30;
+
+      let line = 2;
+      while (line * LINE_HEIGHT < bottom) {
+        const paraLines = LAB.randInt(PARAGRAPH_LINES_MIN, PARAGRAPH_LINES_MAX);
+
+        for (let i = 0; i < paraLines && line * LINE_HEIGHT < bottom; i++) {
+          const y = line * LINE_HEIGHT - LINE_LIFT;
+
+          // Add a paragraph indentation
+          const indentation = (i === 0 ? 40 : 0);
+          let x = left + indentation;
+
+          // The last paragraph line should not span the full width
+          const isLastLine = (i === paraLines - 1);
+          const lineEnd = (isLastLine) ? LAB.rand(left + 150, right) : right;
+
+          while (x < lineEnd - 70) {
+            const letters = LAB.randInt(2, 8);
+            const pts = [{ x: x, y: y - LAB.rand(0, 3) }];
+            let px = x;
+
+            // Alter these values to change how the handwriting looks
+            for (let j = 0; j < letters; j++) {
+              const advance = LAB.rand(7, 15);
+              let peak = y - LAB.rand(3, 9);
+              let dip = y + LAB.rand(0, 4);
+              if (LAB.chance(0.16)) peak = y - LAB.rand(13, 21);
+              if (LAB.chance(0.12)) dip = y + LAB.rand(9, 16);
+              pts.push({ x: px + advance * LAB.rand(0.2, 0.45), y: peak });
+              pts.push({ x: px + advance * LAB.rand(0.55, 0.8), y: dip });
+              px += advance;
+              pts.push({ x: px, y: y - LAB.rand(-2, 3) });
+            }
+
+            words.push({ pts: pts, box: { x: x - 2, y: y - 17, w: px - x + 6, h: 30 } });
+            x = px + LAB.rand(9, 18);
+          }
+
+          line++;
+        }
+
+        // Empty line between paragraphs
+        line++;
+      }
+
+      ctx.strokeStyle = INK_COLOUR;
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // When a word is written, use those coords to create an anchor link
+    function createLink(box) {
+      const a = document.createElement('a');
+      a.className = 'word';
+      a.href = LAB.pageRandomiser.nextOne();
+      a.style.left = Math.max(0, Math.min(box.x, canvas.width - box.w)) + 'px';
+      a.style.top = box.y + 'px';
+      a.style.width = box.w + 'px';
+      a.style.height = box.h + 'px';
+      links.appendChild(a);
+    }
+
+    // Each word is like one joined up squiggle
+    function drawWord(pts) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+    }
+
+    // Animate the words in like they are being written by hand
+    function write() {
+      for (let i = 0; i < WRITE_SPEED && writeIndex < words.length; i++) {
+        drawWord(words[writeIndex].pts);
+        createLink(words[writeIndex].box);
+        writeIndex++;
+      }
+      requestAnimationFrame(write);
+    }
+
+    window.addEventListener('resize', init);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    init();
+    write();
+
+  </script>
+</body>
+
+</html>

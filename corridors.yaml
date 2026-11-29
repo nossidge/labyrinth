@@ -2408,3 +2408,10 @@ corridors:
     tags: [humour, mobile, skeuomorphic, text]
     visual_description: >-
       A page that generates a fake ransom note. Each word is rendered in a random font size, background and ink color and rotation. The text is generated from a template of demands which pairs a hostage (a hamster, a goldfish, a Tamagotchi) with a silly ransom, a meeting place, a time, and a threat. Hovering over a word straightens and enlarges its cut-out. Pressing a key regenerates the note. Each word is a clickable link to a random corridor.
+  - id: asemic-writing
+    title: Asemic Writing
+    created: 2026-11-29 15:16
+    links: dynamic
+    tags: [abstract, mobile, text]
+    visual_description: >-
+      A representation of a ruled notebook page with squiggles on. These are designed to resemble writing but not actually have any meaning. Clicking the background or pressing a key regenerates the page with a fresh arrangement of squiggles. Each word is a clickable link to a random corridor.

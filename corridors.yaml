@@ -2415,3 +2415,10 @@ corridors:
     tags: [abstract, mobile, text]
     visual_description: >-
       A representation of a ruled notebook page with squiggles on. These are designed to resemble writing but not actually have any meaning. Clicking the background or pressing a key regenerates the page with a fresh arrangement of squiggles. Each word is a clickable link to a random corridor.
+  - id: plait-strands
+    title: Plait Strands
+    created: 2026-11-30 00:10
+    links: dynamic
+    tags: [abstract, mobile]
+    visual_description: >-
+      A braid of four to eight coloured strands drawn on a cream canvas, scrolling endlessly upward from the bottom of the screen. The strands cross over each other in alternating pairs, with dark outlines and a subtle sheen. Hovering over a strand highlights it in pale cream and follows it through the weave. Clicking the background or pressing any key regenerates the braid with a new set of strands and colours. Each strand is a clickable link to a random corridor.

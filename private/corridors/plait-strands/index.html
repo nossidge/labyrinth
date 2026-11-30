@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="grand slam speak easy">
+  <title>Plait Strands</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #ece5d8;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    canvas {
+      position: fixed;
+      display: block;
+      top: 0;
+      left: 0;
+    }
+
+    #hover-link {
+      position: fixed;
+      display: none;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
+      z-index: 10;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="canvas"></canvas>
+  <a id="hover-link" href="../index.html"></a>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('plait-strands');
+
+    const hoverLink = document.getElementById('hover-link');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const BACKGROUND = '#ece5d8';
+    const OUTLINE = '#3b342c';
+    const PALETTES = [
+      '#2c435e', '#3f5f8a', '#497b7a', '#4a4a4a', '#6c8b57',
+      '#757575', '#7c758a', '#8a5b8e', '#8c7662', '#8e8d59',
+      '#913a2b', '#9cb095', '#b5543a', '#b86b7b', '#c26d38',
+      '#c98a72', '#cca789', '#d2a13c', '#dec076', '#e0d3b8',
+    ];
+
+    const STRAND_W = 34;
+    const SLOT_W = 40;
+    const ROW_H = 104;
+    const SPEED = 36;
+    const CURVE_STEPS = 14;
+
+    let winW, winH;
+    let strandCount;
+    let strands = [];
+    let perms = [];
+    let offset = 0;
+    let mouse = { x: -1, y: -1 };
+    let hovered = -1;
+    let lastTime = 0;
+
+    function resize() {
+      winW = canvas.width = window.innerWidth;
+      winH = canvas.height = window.innerHeight;
+    }
+
+    function init() {
+      const paletteRandomiser = new LAB.CyclicRandomiser(PALETTES);
+      strandCount = LAB.randInt(4, 8);
+      strands = [];
+      for (let i = 0; i < strandCount; i++) {
+        const colour = paletteRandomiser.nextOne();
+        strands.push({ colour: colour, url: LAB.pageRandomiser.nextOne() });
+      }
+      perms = [LAB.integerRange(0, strandCount - 1)];
+      offset = 0;
+      hovered = -1;
+    }
+
+    function slotX(slot) {
+      return winW / 2 + (slot - (strandCount - 1) / 2) * SLOT_W;
+    }
+
+    // In even rows the pairs (0,1),(2,3)... cross; in odd rows (1,2),(3,4)...
+    function rowPairs(row) {
+      const pairs = [];
+      for (let s = Math.abs(row % 2); s + 1 < strandCount; s += 2) {
+        pairs.push(s);
+      }
+      return pairs;
+    }
+
+    // The slot that each strand is in before a given row
+    function permBefore(row) {
+      while (perms.length <= row) {
+        const prev = perms[perms.length - 1];
+        const next = [...prev];
+        for (const s of rowPairs(perms.length - 1)) {
+          next[s] = prev[s + 1];
+          next[s + 1] = prev[s];
+        }
+        perms.push(next);
+      }
+      return perms[row];
+    }
+
+    // Each row gives a list of segments in the order they are drawn:
+    // passive, under, over
+    function rowSegments(row) {
+      const perm = permBefore(row);
+      const pairs = rowPairs(row);
+      const y0 = row * ROW_H - offset;
+      const passive = [], under = [], over = [];
+
+      const crossing = new Set();
+      for (const s of pairs) {
+        crossing.add(s);
+        crossing.add(s + 1);
+        // Left strand passes over in even rows, right strand in odd rows
+        const leftOver = row % 2 === 0;
+        const left = { strand: perm[s], x0: slotX(s), x1: slotX(s + 1), y0: y0 };
+        const right = { strand: perm[s + 1], x0: slotX(s + 1), x1: slotX(s), y0: y0 };
+        (leftOver ? over : under).push(left);
+        (leftOver ? under : over).push(right);
+      }
+      for (let s = 0; s < strandCount; s++) {
+        if (!crossing.has(s)) {
+          passive.push({ strand: perm[s], x0: slotX(s), x1: slotX(s), y0: y0 });
+        }
+      }
+      return passive.concat(under, over);
+    }
+
+    function segmentX(seg, y) {
+      const progress = Math.max(0, Math.min(1, (y - seg.y0) / ROW_H));
+      const smooth = progress * progress * (3 - 2 * progress);
+      return seg.x0 + (seg.x1 - seg.x0) * smooth;
+    }
+
+    // `offset` is a float so row boundaries land on fractional pixels which cause gaps.
+    // To avoid rows only touching (and the edges being non-integer anti-aliased)
+    // each segment extends `ext` px past both ends of its row, so they do overlap.
+    function traceSegment(seg, shift, ext) {
+      ctx.beginPath();
+      const xTop = segmentX(seg, seg.y0) + shift;
+      const xBot = segmentX(seg, seg.y0 + ROW_H) + shift;
+      ctx.moveTo(xTop, seg.y0 - ext);
+      ctx.lineTo(xTop, seg.y0);
+      for (let i = 1; i <= CURVE_STEPS; i++) {
+        const y = seg.y0 + (i / CURVE_STEPS) * ROW_H;
+        ctx.lineTo(segmentX(seg, y) + shift, y);
+      }
+      ctx.lineTo(xBot, seg.y0 + ROW_H + ext);
+    }
+
+    function drawSegment(seg) {
+      const lit = seg.strand === hovered;
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'round';
+
+      traceSegment(seg, 0, 1);
+      ctx.lineWidth = STRAND_W + 5;
+      ctx.strokeStyle = OUTLINE;
+      ctx.stroke();
+
+      traceSegment(seg, 0, 2);
+      ctx.lineWidth = STRAND_W;
+      ctx.strokeStyle = lit ? '#fff7e6' : strands[seg.strand].colour;
+      ctx.stroke();
+
+      traceSegment(seg, -STRAND_W * 0.22, 2);
+      ctx.lineWidth = STRAND_W * 0.18;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.stroke();
+    }
+
+    function visibleRows() {
+      const first = Math.max(0, Math.floor(offset / ROW_H) - 1);
+      const last = Math.ceil((offset + winH) / ROW_H) + 1;
+      return [first, last];
+    }
+
+    function findHovered() {
+      if (mouse.x < 0) return -1;
+      const braidY = mouse.y + offset;
+      const row = Math.floor(braidY / ROW_H);
+      if (row < 0) return -1;
+      const segs = rowSegments(row);
+      // The last drawn is at the top, so have to search from the end
+      for (let i = segs.length - 1; i >= 0; i--) {
+        const x = segmentX(segs[i], mouse.y);
+        if (Math.abs(x - mouse.x) <= STRAND_W / 2 + 2) return segs[i].strand;
+      }
+      return -1;
+    }
+
+    function draw() {
+      ctx.fillStyle = BACKGROUND;
+      ctx.fillRect(0, 0, winW, winH);
+
+      const [first, last] = visibleRows();
+      for (let row = first; row <= last; row++) {
+        for (const seg of rowSegments(row)) {
+          drawSegment(seg);
+        }
+      }
+    }
+
+    function tick(now) {
+      const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+      lastTime = now;
+      offset += SPEED * dt;
+
+      hovered = findHovered();
+      draw();
+
+      if (hovered >= 0) {
+        hoverLink.href = strands[hovered].url;
+        hoverLink.style.left = mouse.x + 'px';
+        hoverLink.style.top = mouse.y + 'px';
+        hoverLink.style.display = 'block';
+      } else {
+        hoverLink.style.display = 'none';
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      mouse.x = -1;
+      mouse.y = -1;
+    });
+
+    window.addEventListener('resize', resize);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    resize();
+    init();
+    requestAnimationFrame(tick);
+
+  </script>
+</body>
+
+</html>

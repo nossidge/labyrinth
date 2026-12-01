@@ -2422,3 +2422,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       A braid of four to eight coloured strands drawn on a cream canvas, scrolling endlessly upward from the bottom of the screen. The strands cross over each other in alternating pairs, with dark outlines and a subtle sheen. Hovering over a strand highlights it in pale cream and follows it through the weave. Clicking the background or pressing any key regenerates the braid with a new set of strands and colours. Each strand is a clickable link to a random corridor.
+  - id: snowglobe
+    title: Snowglobe
+    created: 2026-12-01 22:21
+    links: 1
+    tags: [mobile, emoji, skeuomorphic]
+    visual_description: >-
+      A glass snowglobe on a wooden base, in the middle of a dark red background. Inside the globe (a CSS circle with a glass-refraction highlight) is a Christmassy scene; a tree (🌲), a house (🏠), and a snowman (⛄). White snowflakes (small CSS circles) drift downward inside the globe, piling slightly at the bottom. Clicking the globe triggers a "shake"; the whole thing wobbles via CSS animation, the snow whips into a blizzard, then slowly settles again. The base has a brass plaque displaying "MERRY CHRISTMAS 2026". The brass plaque is a link to a random corridor in the labyrinth.

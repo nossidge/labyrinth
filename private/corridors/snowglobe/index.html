@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Unicode snowman for whom?">
+  <title>Let it snow</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #5c1a1a;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Georgia, serif;
+      user-select: none;
+    }
+
+    #main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #glass-globe {
+      position: relative;
+      width: clamp(220px, 50vw, 420px);
+      height: clamp(220px, 50vw, 420px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(200, 220, 255, 0.15), rgba(30, 40, 80, 0.55));
+      border: 3px solid rgba(180, 200, 220, 0.4);
+      box-shadow:
+        inset 0 0 60px rgba(100, 140, 200, 0.15),
+        0 8px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Glass highlight reflection thingy */
+    #glass-globe::before {
+      content: '';
+      position: absolute;
+      top: 8%;
+      left: 15%;
+      width: 35%;
+      height: 25%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.35), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Second smaller highlight reflection */
+    #glass-globe::after {
+      content: '';
+      position: absolute;
+      top: 18%;
+      right: 20%;
+      width: 10%;
+      height: 8%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.2), transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Scene inside the globe */
+    #scene {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(24px, 5vw, 42px);
+      white-space: nowrap;
+      z-index: 5;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    #scene-house {
+      font-size: clamp(48px, 10vw, 84px);
+    }
+
+    /* Snow ground inside globe */
+    #snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: -5%;
+      width: 110%;
+      height: 22%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(240, 245, 255, 0.9), rgba(200, 210, 230, 0.7));
+      border-radius: 50% 50% 0 0;
+      z-index: 4;
+    }
+
+    /* Snowflake */
+    .snowflake {
+      position: absolute;
+      width: var(--size, 4px);
+      height: var(--size, 4px);
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      z-index: 6;
+      pointer-events: none;
+      animation: fall var(--fall-duration, 4s) linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateX(0);
+        opacity: 0.9;
+      }
+
+      100% {
+        top: var(--end-y, 80%);
+        opacity: 0.6;
+      }
+    }
+
+    /* Blizzard snowflakes are faster with X drift */
+    .snowflake.blizzard {
+      animation: blizzard-fall var(--fall-duration, 1.5s) linear forwards;
+    }
+
+    @keyframes blizzard-fall {
+      0% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      50% {
+        transform: translateX(var(--blizzard-drift, 30px));
+      }
+
+      100% {
+        transform: translateX(var(--drift, 0px));
+        top: var(--end-y, 80%);
+        opacity: 0.5;
+      }
+    }
+
+    /* Shake animation */
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: rotate(0deg);
+      }
+
+      10% {
+        transform: rotate(3deg);
+      }
+
+      20% {
+        transform: rotate(-3deg);
+      }
+
+      30% {
+        transform: rotate(4deg);
+      }
+
+      40% {
+        transform: rotate(-2deg);
+      }
+
+      50% {
+        transform: rotate(2deg);
+      }
+
+      60% {
+        transform: rotate(-3deg);
+      }
+
+      70% {
+        transform: rotate(1deg);
+      }
+
+      80% {
+        transform: rotate(-1deg);
+      }
+
+      90% {
+        transform: rotate(0.5deg);
+      }
+    }
+
+    #main.shaking {
+      animation: shake 0.6s ease-in-out;
+    }
+
+    /* Wooden dais sort of thing that holds the globe up */
+    #dais {
+      width: clamp(180px, 38vw, 340px);
+      height: clamp(24px, 4vw, 40px);
+      background: linear-gradient(to bottom, #5a3a1a, #3e2510, #2a1a0a);
+      border-radius: 0 0 8px 8px;
+      margin-top: clamp(-28px, -4.5vw, -16px);
+      position: relative;
+      z-index: 4;
+      box-shadow:
+        inset 0 2px 6px rgba(100, 70, 30, 0.3),
+        0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Concave 'scoop' kinda thing at the top of the dais */
+    #dais-scoop {
+      position: absolute;
+      top: clamp(-16px, -1.8vw, -10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: clamp(16px, 2.5vw, 24px);
+      background: radial-gradient(ellipse at 50% 100%, #4e3018 0%, #5a3a1a 100%);
+      border-radius: 0 0 50% 50%;
+      box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Wooden base */
+    #base {
+      width: clamp(200px, 42vw, 400px);
+      height: clamp(30px, 4.5vw, 45px);
+      background: linear-gradient(to bottom, #5a3a1a, #3e2510, #2a1a0a);
+      border-radius: 0 0 12px 12px;
+      box-shadow:
+        inset 0 2px 6px rgba(100, 70, 30, 0.4),
+        0 6px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: -2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Brass plaque */
+    #plaque {
+      display: inline-block;
+      padding: 6px 14px;
+      background: linear-gradient(to bottom, #d4a84b, #b8902e, #a07820);
+      border: 1px solid #8a6a18;
+      border-radius: 2px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 220, 120, 0.4),
+        0 1px 3px rgba(0, 0, 0, 0.4);
+      text-decoration: none;
+      color: #3a2a08;
+      font-family: Georgia, serif;
+      font-size: clamp(8px, 1.3vw, 13px);
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      text-shadow: 0 1px 0 rgba(255, 220, 120, 0.3);
+      text-align: center;
+    }
+
+    #plaque:hover {
+      background: linear-gradient(to bottom, #e0b85a, #c8a038, #b08828);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="main">
+    <div id="glass-globe">
+      <div id="snow-ground"></div>
+      <div id="scene">
+        <span id="scene-tree">🌲</span>
+        <span id="scene-house">🏠</span>
+        <span id="scene-snowman">⛄</span>
+      </div>
+    </div>
+    <div id="dais">
+      <div id="dais-scoop"></div>
+    </div>
+    <div id="base">
+      <a id="plaque" href="../index.html">
+        MERRY CHRISTMAS 2026
+      </a>
+    </div>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('snowglobe');
+
+    const main = document.getElementById('main');
+    const glassGlobe = document.getElementById('glass-globe');
+    const plaque = document.getElementById('plaque');
+
+    // In December show the current year; every other month show the previous year
+    const now = new Date();
+    const year = now.getFullYear();
+    const christmasYear = now.getMonth() === 11 ? year : year - 1;
+    plaque.textContent = 'MERRY CHRISTMAS ' + christmasYear;
+
+    // Snowflake system
+    let isBlizzard = false;
+    let shaking = false;
+
+    function createSpecialSnowflake() {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      if (isBlizzard) flake.classList.add('blizzard');
+
+      const size = LAB.rand(2, 6);
+      const startX = LAB.rand(5, 95);
+      const startY = 0;
+      const drift = LAB.rand(-0.5, 0.5) * (isBlizzard ? 80 : 30);
+      const endY = LAB.rand(76, 86);
+      const duration = isBlizzard ? LAB.rand(0.6, 1.8) : LAB.rand(2.5, 6.5);
+      const blizzardDrift = LAB.rand(-30, 30);
+
+      flake.style.setProperty('--size', size + 'px');
+      flake.style.setProperty('--drift', drift + 'px');
+      flake.style.setProperty('--end-y', endY + '%');
+      flake.style.setProperty('--fall-duration', duration + 's');
+      flake.style.setProperty('--blizzard-drift', blizzardDrift + 'px');
+      flake.style.left = startX + '%';
+      flake.style.top = startY + '%';
+
+      glassGlobe.appendChild(flake);
+
+      setTimeout(() => flake.remove(), duration * 1000 + 200);
+    }
+
+    // Make a blizzard when the snowglobe shakes
+    function shakeSnowglobe() {
+      if (shaking) return;
+      shaking = true;
+      isBlizzard = true;
+
+      // Change the link URL
+      plaque.href = LAB.pageRandomiser.nextOne();
+
+      // Shake wobble
+      main.classList.add('shaking');
+
+      // Blizzard burst
+      const blizzardInterval = setInterval(createSpecialSnowflake, 40);
+
+      // End shake animation
+      setTimeout(() => {
+        main.classList.remove('shaking');
+      }, 600);
+
+      // Stop the blizzard after 2 seconds
+      setTimeout(() => {
+        clearInterval(blizzardInterval);
+        isBlizzard = false;
+        shaking = false;
+      }, 2000);
+    }
+
+    // Shake on snowglobe click
+    glassGlobe.addEventListener('click', shakeSnowglobe);
+
+    // Shake on any keydown
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, shakeSnowglobe);
+    });
+
+    // Constant normal gentle snow
+    setInterval(() => {
+      if (!isBlizzard) createSpecialSnowflake();
+    }, 300);
+
+  </script>
+</body>
+
+</html>

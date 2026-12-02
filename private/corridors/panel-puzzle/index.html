@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="as if you have a choice">
+  <title>Panel games</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --lights-length: 6;
+      --board-size: min(692px, 100vw, 100dvh);
+      --board-content: calc(var(--board-size) - 20px);
+      --f: calc((1 - (var(--lights-length) - 1) * 12 / 436) / var(--lights-length));
+      --cell: calc(var(--board-content) * (1 - 56 / 692) / (1 + 2 * var(--f)));
+      --light-size: calc(var(--f) * var(--cell));
+      --light-gap: calc(12 / 436 * var(--cell));
+    }
+
+    html,
+    body {
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      background: #111111;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .board {
+      display: grid;
+      width: var(--board-size);
+      padding: 10px;
+      aspect-ratio: 1;
+      grid-template-columns: auto 1fr auto;
+      grid-template-rows: auto 1fr auto;
+      gap: calc(28 / 692 * 100%);
+    }
+
+    .lights {
+      display: grid;
+      grid-column: 2;
+      grid-row: 2;
+      grid-template-columns: repeat(var(--lights-length), 1fr);
+      grid-template-rows: repeat(var(--lights-length), 1fr);
+      gap: calc(12 / 436 * 100%);
+    }
+
+    .light {
+      border-radius: calc(var(--board-size) * 16 / 692);
+      border: none;
+      background: #2a2a2a;
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.5),
+        0 2px 4px rgba(0, 0, 0, 0.3);
+      transition: all 0.15s ease;
+    }
+
+    .light.on {
+      background: #dddddd;
+    }
+
+    .controls {
+      display: grid;
+      gap: var(--light-gap);
+    }
+
+    .controls-h {
+      grid-template-columns: repeat(var(--lights-length), 1fr);
+      grid-template-rows: 1fr;
+      width: var(--cell);
+      height: var(--light-size);
+    }
+
+    .controls-v {
+      grid-template-rows: repeat(var(--lights-length), 1fr);
+      grid-template-columns: 1fr;
+      width: var(--light-size);
+      height: var(--cell);
+    }
+
+    #top {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    #left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    #right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    #bottom {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .btn {
+      width: var(--light-size);
+      height: var(--light-size);
+      border-radius: calc(var(--board-size) * 14 / 692);
+      border: 1px solid #3a3a3a;
+      background: #2e2e2e;
+      color: #b5b5b5;
+      font-size: calc(var(--board-size) * 24 / 692);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 3px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn:hover {
+      background-color: #242424;
+      color: #e8e8e8;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="board">
+    <div class="controls controls-h" id="top"></div>
+    <div class="controls controls-v" id="left"></div>
+    <div class="lights" id="lights"></div>
+    <div class="controls controls-v" id="right"></div>
+    <div class="controls controls-h" id="bottom"></div>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('panel-puzzle');
+
+    const CSS_STYLE = getComputedStyle(document.documentElement);
+    const N = parseInt(CSS_STYLE.getPropertyValue('--lights-length'));
+    let state = Array.from({ length: N }, () => Array(N).fill(0));
+
+    // jQuery nostalgia
+    const $ = id => document.getElementById(id);
+
+    function render() {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const el = $('lights').children[r * N + c];
+          const on = !!state[r][c];
+          el.classList.toggle('on', on);
+          if (on) {
+            el.setAttribute('href', el.dataset.target);
+          } else {
+            el.removeAttribute('href');
+          }
+        }
+      }
+    }
+
+    function flipCol(c) { for (let r = 0; r < N; r++) state[r][c] ^= 1; render(); }
+    function flipRow(r) { for (let c = 0; c < N; c++) state[r][c] ^= 1; render(); }
+    function shiftColDown(c) {
+      const col = state.map(row => row[c]);
+      for (let r = 0; r < N; r++) state[r][c] = col[(r - 1 + N) % N];
+      render();
+    }
+    function shiftRowRight(r) {
+      const row = [...state[r]];
+      for (let c = 0; c < N; c++) state[r][c] = row[(c - 1 + N) % N];
+      render();
+    }
+
+    const topRow = $('top');
+    const leftCol = $('left');
+    const rightCol = $('right');
+    const bottomRow = $('bottom');
+
+    for (let i = 0; i < N; i++) {
+      const t = document.createElement('button');
+      t.className = 'btn';
+      t.textContent = '↕';
+      t.onclick = () => flipCol(i);
+      topRow.appendChild(t);
+
+      const l = document.createElement('button');
+      l.className = 'btn';
+      l.textContent = '↔';
+      l.onclick = () => flipRow(i);
+      leftCol.appendChild(l);
+
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = '▼';
+      b.onclick = () => shiftColDown(i);
+      bottomRow.appendChild(b);
+
+      const r = document.createElement('button');
+      r.className = 'btn';
+      r.textContent = '▶';
+      r.onclick = () => shiftRowRight(i);
+      rightCol.appendChild(r);
+    }
+
+    for (let i = 0; i < N * N; i++) {
+      const anchor = document.createElement('a');
+      anchor.dataset.target = LAB.pageRandomiser.nextOne();
+      anchor.className = 'light';
+      $('lights').appendChild(anchor);
+    }
+
+    function randomise() {
+      const max = N * N;
+      let candidates = LAB.integerRange(N, max - N);
+      if (N % 2 === 0) candidates = candidates.filter(x => x % 2 === 0);
+      const count = LAB.sample(candidates);
+      const bits = Array(N * N).fill(0);
+      const idx = Array.from({ length: N * N }, (_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      for (let i = 0; i < count; i++) bits[idx[i]] = 1;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          state[r][c] = bits[r * N + c];
+        }
+      }
+      render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, randomise);
+    });
+
+    render();
+    randomise();
+
+  </script>
+</body>
+
+</html>

@@ -2429,3 +2429,10 @@ corridors:
     tags: [mobile, emoji, skeuomorphic]
     visual_description: >-
       A glass snowglobe on a wooden base, in the middle of a dark red background. Inside the globe (a CSS circle with a glass-refraction highlight) is a Christmassy scene; a tree (🌲), a house (🏠), and a snowman (⛄). White snowflakes (small CSS circles) drift downward inside the globe, piling slightly at the bottom. Clicking the globe triggers a "shake"; the whole thing wobbles via CSS animation, the snow whips into a blizzard, then slowly settles again. The base has a brass plaque displaying "MERRY CHRISTMAS 2026". The brass plaque is a link to a random corridor in the labyrinth.
+  - id: panel-puzzle
+    title: Panel Puzzle
+    created: 2026-12-02 14:23
+    links: 36
+    tags: [game, mobile]
+    visual_description: >-
+      A 6x6 grid of small square lights centred on a dark background, framed on all four edges by a row of small buttons. The top buttons flip every light in a column, the bottom buttons shift a column down by one, the left buttons flip every light in a row, and the right buttons shift a row to the right by one. The lights start in a random configuration. Each lit light is a clickable link to a random corridor, while unlit lights do not link. Pressing any key re-randomises the pattern.

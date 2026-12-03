@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" class=" idc0_343 deuarou"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roots</title>
+<style>
+*{margin:0;padding:0}
+body{background:#0a0a0a;overflow:hidden;cursor:crosshair}
+canvas{display:block}
+p{position:fixed;bottom:16px;left:0;right:0;text-align:center;font:11px/1.6 Georgia,serif;color:#333;letter-spacing:0.08em}
+p a{color:#444;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="2078" height="803"></canvas>
+<p>click to grow a root · each one is someone who walked in<br><a href="https://xiaoni.liahuas.top/">xiaoni.liahuas.top</a></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let w,h;
+const branches=[];
+
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight}
+
+class Branch{
+  constructor(x,y,angle,len,depth,maxDepth){
+    this.x=x;this.y=y;this.angle=angle;this.len=len;
+    this.depth=depth;this.maxDepth=maxDepth;
+    this.progress=0;this.speed=0.02+Math.random()*0.02;
+    this.children=[];this.spawned=false;
+    this.glow=1;
+    this.endX=x+Math.cos(angle)*len;
+    this.endY=y+Math.sin(angle)*len;
+  }
+  update(){
+    if(this.progress<1){
+      this.progress=Math.min(1,this.progress+this.speed);
+    }else if(!this.spawned&&this.depth<this.maxDepth){
+      this.spawned=true;
+      const n=1+Math.floor(Math.random()*2);
+      for(let i=0;i<n;i++){
+        const a=this.angle+(Math.random()-0.5)*1.2;
+        const l=this.len*(0.55+Math.random()*0.3);
+        this.children.push(new Branch(this.endX,this.endY,a,l,this.depth+1,this.maxDepth));
+      }
+    }
+    if(this.glow>0.3)this.glow-=0.003;
+    this.children.forEach(c=>c.update());
+  }
+  draw(){
+    const px=this.x+(this.endX-this.x)*this.progress;
+    const py=this.y+(this.endY-this.y)*this.progress;
+    const alpha=0.15+0.6*(1-this.depth/this.maxDepth);
+    x.beginPath();
+    x.moveTo(this.x,this.y);
+    x.lineTo(px,py);
+    x.strokeStyle=`rgba(100,180,255,${alpha})`;
+    x.lineWidth=Math.max(0.5,3-this.depth*0.5);
+    x.stroke();
+    if(this.progress>=1){
+      x.beginPath();
+      x.arc(this.endX,this.endY,2+this.glow*3,0,Math.PI*2);
+      x.fillStyle=`rgba(255,255,255,${this.glow*0.8})`;
+      x.fill();
+    }
+    this.children.forEach(c=>c.draw());
+  }
+}
+
+function addRoot(mx,my){
+  const angle=-Math.PI/2+(Math.random()-0.5)*2;
+  const len=30+Math.random()*50;
+  const depth=4+Math.floor(Math.random()*3);
+  branches.push(new Branch(mx,my,angle,len,0,depth));
+}
+
+function draw(){
+  x.fillStyle='rgba(10,10,10,0.03)';
+  x.fillRect(0,0,w,h);
+  branches.forEach(b=>{b.update();b.draw()});
+  requestAnimationFrame(draw);
+}
+
+addEventListener('resize',resize);
+addEventListener('click',e=>addRoot(e.clientX,e.clientY));
+
+resize();
+addRoot(w/2,h/2);
+draw();
+</script>
+
+
+</body></html>

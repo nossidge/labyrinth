@@ -6,7 +6,7 @@ Don't read too much into this, I didn't spend that long on it.
 I'm really not a games developer, just a web developer.
 No gameplay thought whatsoever, just a fun little experiment.
 All the values were just picked to make it feel good enough.
-Also, MP and mompster EX does nothing at the moment.
+Also, mompster EX still does nothing at the moment.
 -->
 
 <head>
@@ -313,14 +313,36 @@ Also, MP and mompster EX does nothing at the moment.
       { name: "Nightmare General", icon: "👹", hp: 220, mp: 80 },
     ];
 
+    // Each character has a chance per turn to cast a spell they can afford.
+    // Damage is the character's normal roll multiplied by the spell's multiplier.
+    const SPELLS = [
+      { cost: 1, mult: 1.5, name: "Lightning Bolt", icon: "⚡" },
+      { cost: 2, mult: 2.0, name: "Shard of Frost", icon: "❄️" },
+      { cost: 3, mult: 2.5, name: "Scorching Ray", icon: "🔥" },
+    ];
+
+    const TICK_MS = 250;
+    const TURN_TICKS = 1000 / TICK_MS;         // one combat action per second
+    const INTERMISSION_TICKS = 2000 / TICK_MS; // pause before the next battle
+    const REGEN_TICKS = 5000 / TICK_MS;        // one player regen pass
+    const MAX_LOG_ENTRIES = 100;
+    const SPELL_CHANCE = 0.4;
+
     let currentAreaIdx = 0;
     let players = [];
     let enemies = [];
     let turnQueue = [];
     let battleOver = true;
-    let turnTimeout = null;
     let gameWon = false;
+    let enemyIdCounter = 0;
 
+    // Tick countdowns. 0 means "not scheduled".
+    let turnTicks = 0;
+    let intermissionTicks = 0;
+    let regenTicks = 0;
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Character setup
     function createChar(name, icon, maxHp, maxMp, team, id, level = 1, isBoss = false) {
       return {
         id: id,
@@ -336,46 +358,55 @@ Also, MP and mompster EX does nothing at the moment.
       };
     }
 
-    function renderMember(container, char) {
-      const hpPct = (char.hp.current / char.hp.max) * 100;
-      const mpPct = char.mp.max > 0 ? (char.mp.current / char.mp.max) * 100 : 0;
-      const xpPct = (char.xp.current / char.xp.max) * 100;
+    function makeEnemyId(prefix) {
+      enemyIdCounter++;
+      return `${prefix}-${enemyIdCounter}`;
+    }
 
+    function makeMonster(level, hpBonus = 0) {
+      const base = LAB.sample(MONSTER_POOL);
+      return createChar(base.name, base.icon, base.hp + hpBonus, base.mp, 'enemies', makeEnemyId('mon'), level);
+    }
+
+    function makeBoss() {
+      const base = LAB.sample(BOSS_POOL);
+      return createChar(base.name, base.icon, base.hp, base.mp, 'enemies', makeEnemyId('boss'), 10, true);
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Rendering
+    function barPct(current, max) {
+      return max > 0 ? (current / max) * 100 : 0;
+    }
+
+    function renderMember(container, char) {
       const memberDiv = document.createElement('div');
       memberDiv.className = 'member' + (char.isBoss ? ' boss' : '');
       memberDiv.id = `char-${char.id}`;
       memberDiv.innerHTML = `
         <a href="${LAB.pageRandomiser.nextOne()}" class="avatar">${char.icon}</a>
         <div>
-          <div class="name">${char.name} <span class="lvl" id="lvl-${char.id}">Lv.${char.level}</span></div>
-          <div class="bar hp"><span id="hp-bar-${char.id}" style="width: ${hpPct}%"></span></div>
-          <div class="bar mp"><span id="mp-bar-${char.id}" style="width: ${mpPct}%"></span></div>
-          <div class="bar xp"><span id="xp-bar-${char.id}" style="width: ${xpPct}%"></span></div>
-          <div class="stats" id="stats-${char.id}">HP ${char.hp.current}/${char.hp.max} · MP ${char.mp.current}/${char.mp.max} · XP ${char.xp.current}/${char.xp.max}</div>
+          <div class="name">${char.name} <span class="lvl" id="lvl-${char.id}"></span></div>
+          <div class="bar hp"><span id="hp-bar-${char.id}"></span></div>
+          <div class="bar mp"><span id="mp-bar-${char.id}"></span></div>
+          <div class="bar xp"><span id="xp-bar-${char.id}"></span></div>
+          <div class="stats" id="stats-${char.id}"></div>
         </div>
       `;
       container.appendChild(memberDiv);
+      updateCharUI(char);
     }
 
     function updateCharUI(char) {
-      const hpPct = Math.max(0, (char.hp.current / char.hp.max) * 100);
-      const mpPct = char.mp.max > 0 ? (char.mp.current / char.mp.max) * 100 : 0;
-      const xpPct = (char.xp.current / char.xp.max) * 100;
-
-      document.getElementById(`hp-bar-${char.id}`).style.width = `${hpPct}%`;
-      document.getElementById(`mp-bar-${char.id}`).style.width = `${mpPct}%`;
-      document.getElementById(`xp-bar-${char.id}`).style.width = `${xpPct}%`;
+      document.getElementById(`hp-bar-${char.id}`).style.width = `${Math.max(0, barPct(char.hp.current, char.hp.max))}%`;
+      document.getElementById(`mp-bar-${char.id}`).style.width = `${barPct(char.mp.current, char.mp.max)}%`;
+      document.getElementById(`xp-bar-${char.id}`).style.width = `${barPct(char.xp.current, char.xp.max)}%`;
       document.getElementById(`stats-${char.id}`).innerText = `HP ${Math.max(0, char.hp.current)}/${char.hp.max} · MP ${char.mp.current}/${char.mp.max} · XP ${char.xp.current}/${char.xp.max}`;
       document.getElementById(`lvl-${char.id}`).innerText = `Lv.${char.level}`;
 
       const el = document.getElementById(`char-${char.id}`);
-      if (!char.alive) {
-        el.style.opacity = '0.4';
-        el.style.filter = 'grayscale(1)';
-      } else {
-        el.style.opacity = '1';
-        el.style.filter = 'none';
-      }
+      el.style.opacity = char.alive ? '1' : '0.4';
+      el.style.filter = char.alive ? 'none' : 'grayscale(1)';
     }
 
     function addLog(msg) {
@@ -383,44 +414,69 @@ Also, MP and mompster EX does nothing at the moment.
       const p = document.createElement('p');
       p.innerText = msg;
       log.appendChild(p);
+      while (log.children.length > MAX_LOG_ENTRIES) {
+        log.removeChild(log.firstChild);
+      }
       log.scrollTop = log.scrollHeight;
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Combat
     function getTargets(team) {
       return team === 'players' ? enemies.filter(e => e.alive) : players.filter(p => p.alive);
+    }
+
+    function arenaPwr() {
+      return Math.max(1, AREAS[currentAreaIdx].pwr * 2);
     }
 
     function processTurn() {
       if (battleOver || gameWon) return;
 
-      const activeChar = turnQueue.shift();
-      if (!activeChar || !activeChar.alive) {
-        if (turnQueue.length > 100) turnQueue = turnQueue.filter(c => c.alive); // Cleanup
-        if (turnQueue.length === 0) rebuildQueue();
-        turnTimeout = setTimeout(processTurn, 100);
-        return;
+      // Skip any characters that died while waiting in the queue.
+      while (turnQueue.length > 0 && !turnQueue[0].alive) {
+        turnQueue.shift();
       }
+      if (turnQueue.length === 0) rebuildQueue();
+      if (turnQueue.length === 0) return;
 
-      let targets = getTargets(activeChar.team);
+      const activeChar = turnQueue.shift();
+      const targets = getTargets(activeChar.team);
       if (targets.length === 0) {
         endBattle(activeChar.team === 'players');
         return;
       }
 
-      // Action
       const area = AREAS[currentAreaIdx];
       const target = LAB.sample(targets);
 
-      let damage = 0;
+      let baseDamage;
       if (activeChar.team === 'players') {
-        damage = LAB.randInt(4, 7 + activeChar.level);
+        baseDamage = LAB.randInt(4, 7 + activeChar.level);
       } else {
         const baseDmg = activeChar.isBoss ? 15 : area.pwr;
-        damage = area.pwr > 0 ? LAB.randInt(baseDmg, baseDmg + arenaPwr() - 1) : 0;
+        baseDamage = LAB.randInt(baseDmg, baseDmg + arenaPwr() - 1);
+      }
+
+      // Chance to cast a random affordable spell.
+      let spell = null;
+      if (activeChar.mp.max > 0 && LAB.chance(SPELL_CHANCE)) {
+        const affordable = SPELLS.filter(s => s.cost <= activeChar.mp.current);
+        if (affordable.length > 0) spell = LAB.sample(affordable);
+      }
+
+      let damage;
+      if (spell) {
+        damage = Math.round(baseDamage * spell.mult);
+        activeChar.mp.current -= spell.cost;
+        addLog(`${spell.icon} ${activeChar.name} casts ${spell.name} at ${target.name} for ${damage} damage!`);
+        updateCharUI(activeChar);
+      } else {
+        damage = baseDamage;
+        addLog(`${activeChar.icon} ${activeChar.name} attacks ${target.name} for ${damage} damage!`);
       }
 
       target.hp.current -= damage;
-      addLog(`${activeChar.icon} ${activeChar.name} attacks ${target.name} for ${damage} damage!`);
 
       if (target.hp.current <= 0) {
         target.hp.current = 0;
@@ -429,75 +485,91 @@ Also, MP and mompster EX does nothing at the moment.
       }
 
       updateCharUI(target);
+
+      // If the killing blow ends the battle, resolve it in this same tick.
+      if (getTargets(activeChar.team).length === 0) {
+        endBattle(activeChar.team === 'players');
+        return;
+      }
+
       turnQueue.push(activeChar);
-      turnTimeout = setTimeout(processTurn, 1000);
+      turnTicks = TURN_TICKS; // schedule the next turn
     }
 
-    function arenaPwr() {
-      return Math.max(1, AREAS[currentAreaIdx].pwr * 2);
+    function rebuildQueue() {
+      turnQueue = [...players.filter(p => p.alive), ...enemies.filter(e => e.alive)];
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Battle flow
     function endBattle(victory) {
       battleOver = true;
-      clearTimeout(turnTimeout);
-
+      turnTicks = 0;
       if (victory) {
-        addLog("Victory! The area is cleared.");
-
-        // Win condition
-        if (currentAreaIdx === AREAS.length - 1) {
-          gameWon = true;
-          addLog("*************************************");
-          addLog("CONGRATULATIONS, YOU HAVE WON!");
-          addLog("The Desolate Keep has been liberated.");
-          addLog("The Labyrinth holds no more terrors.");
-          addLog("*************************************");
-          document.getElementById('area-name').innerText = "FINAL VICTORY";
-          document.querySelectorAll('.area button').forEach(b => b.hidden = true);
-          return;
-        }
-
-        const xpReward = (currentAreaIdx + 1) * 25;
-        players.forEach(p => {
-          if (p.alive) {
-            p.xp.current += xpReward;
-            addLog(`${p.name} gains ${xpReward} XP.`);
-            while (p.xp.current >= p.xp.max) {
-              p.level++;
-              p.xp.current -= p.xp.max;
-              p.xp.max = p.level * 100;
-              p.hp.max += 10;
-              p.hp.current = p.hp.max;
-              addLog(`🌟 ${p.name} LEVELED UP to ${p.level}!`);
-            }
-          }
-          updateCharUI(p);
-        });
-        setTimeout(startBattle, 3000);
+        handleVictory();
       } else {
-        addLog('Defeat... The party retreats to training.');
-        currentAreaIdx = 0;
-        players.forEach(p => {
-          p.alive = true;
-          p.hp.current = Math.floor(p.hp.max * 0.2); // Recover a bit
-          updateCharUI(p);
-        });
-        setTimeout(startBattle, 3000);
+        handleDefeat();
       }
     }
 
-    function changeArea(dir) {
-      if (gameWon) return;
-      let next = currentAreaIdx + dir;
-      if (next < 0 || next >= AREAS.length) return;
-      currentAreaIdx = next;
-      startBattle();
+    function handleVictory() {
+      addLog("Victory! The area is cleared.");
+
+      if (currentAreaIdx === AREAS.length - 1) {
+        declareWin();
+        return;
+      }
+
+      grantVictoryRewards();
+      intermissionTicks = INTERMISSION_TICKS;
+    }
+
+    function declareWin() {
+      gameWon = true;
+      addLog("**************************************");
+      addLog("CONGRATULATIONS, YOU HAVE WON!");
+      addLog("The Desolate Keep has been liberated.");
+      addLog("The Labyrinth holds no more mompsters.");
+      addLog("**************************************");
+      document.getElementById('area-name').innerText = "FINAL VICTORY";
+      document.querySelectorAll('.area button').forEach(b => b.hidden = true);
+    }
+
+    function grantVictoryRewards() {
+      const xpReward = (currentAreaIdx + 1) * 25;
+      players.forEach(p => {
+        if (p.alive) {
+          p.xp.current += xpReward;
+          addLog(`${p.name} gains ${xpReward} XP.`);
+          while (p.xp.current >= p.xp.max) {
+            p.level++;
+            p.xp.current -= p.xp.max;
+            p.xp.max = p.level * 100;
+            p.hp.max += 10;
+            p.hp.current = p.hp.max;
+            addLog(`🌟 ${p.name} LEVELED UP to ${p.level}!`);
+          }
+        }
+        updateCharUI(p);
+      });
+    }
+
+    function handleDefeat() {
+      addLog('Defeat... The party retreats to training.');
+      currentAreaIdx = 0;
+      players.forEach(p => {
+        p.alive = true;
+        p.hp.current = Math.floor(p.hp.max * 0.2); // Recover a bit
+        updateCharUI(p);
+      });
+      intermissionTicks = INTERMISSION_TICKS;
     }
 
     function startBattle() {
       if (gameWon) return;
+
       battleOver = true;
-      clearTimeout(turnTimeout);
+      intermissionTicks = 0;
 
       const area = AREAS[currentAreaIdx];
       document.getElementById('area-name').innerText = area.name;
@@ -508,67 +580,105 @@ Also, MP and mompster EX does nothing at the moment.
       enemyContainer.innerHTML = '<h2>Mompsters</h2>';
       enemies = [];
 
-      // Boss logic for final area (Idx 5: Desolate Keep)
+      // The final area is a boss flanked by two minor mompsters.
       if (currentAreaIdx === AREAS.length - 1) {
         addLog("A foul presence emerges...");
-
-        const m1Base = LAB.sample(MONSTER_POOL);
-        const m1 = createChar(m1Base.name, m1Base.icon, m1Base.hp + 50, m1Base.mp, 'enemies', `e0-${Date.now()}`, 5);
-
-        const bBase = LAB.sample(BOSS_POOL);
-        const boss = createChar(bBase.name, bBase.icon, bBase.hp, bBase.mp, 'enemies', `boss-${Date.now()}`, 10, true);
-
-        const m2Base = LAB.sample(MONSTER_POOL);
-        const m2 = createChar(m2Base.name, m2Base.icon, m2Base.hp + 50, m2Base.mp, 'enemies', `e2-${Date.now()}`, 5);
-
-        enemies = [m1, boss, m2];
-        enemies.forEach(e => renderMember(enemyContainer, e));
+        enemies.push(makeMonster(5, 50), makeBoss(), makeMonster(5, 50));
       } else {
         for (let i = 0; i < area.monsters; i++) {
-          const mBase = LAB.sample(MONSTER_POOL);
-          const m = createChar(mBase.name, mBase.icon, mBase.hp + (area.pwr * 10), mBase.mp, 'enemies', `e${i}-${Date.now()}`, 1 + area.pwr);
-          enemies.push(m);
-          renderMember(enemyContainer, m);
+          enemies.push(makeMonster(1 + area.pwr, area.pwr * 10));
         }
       }
 
+      enemies.forEach(e => renderMember(enemyContainer, e));
       rebuildQueue();
       battleOver = false;
       addLog(`Entered ${area.name}. A new battle begins!`);
-      turnTimeout = setTimeout(processTurn, 1000);
+      turnTicks = TURN_TICKS;
     }
 
-    function rebuildQueue() {
-      // Sort to give high level characters a slight edge maybe? Or just keep it simple.
-      turnQueue = [...players.filter(p => p.alive), ...enemies.filter(e => e.alive)];
+    function changeArea(dir) {
+      if (gameWon) return;
+      const next = currentAreaIdx + dir;
+      if (next < 0 || next >= AREAS.length) return;
+      currentAreaIdx = next;
+      startBattle();
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Passive effects
+    function regenPlayers() {
+      players.forEach(p => {
+        if (!p.alive) return;
+
+        let changed = false;
+
+        if (p.hp.current < p.hp.max) {
+          const regen = LAB.randInt(p.level, p.level + 4);
+          p.hp.current = Math.min(p.hp.max, p.hp.current + regen);
+          addLog(`${p.icon} ${p.name} regenerates for ${regen} HP!`);
+          changed = true;
+        }
+
+        if (p.mp.max > 0 && p.mp.current < p.mp.max) {
+          const mpRegen = LAB.randInt(1, 2);
+          p.mp.current = Math.min(p.mp.max, p.mp.current + mpRegen);
+          addLog(`${p.icon} ${p.name} recovers ${mpRegen} MP!`);
+          changed = true;
+        }
+
+        if (changed) updateCharUI(p);
+      });
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Tick timer
+    function tick() {
+      if (gameWon) return;
+
+      let acted = false;
+
+      if (intermissionTicks > 0) {
+        intermissionTicks--;
+        if (intermissionTicks === 0) {
+          startBattle();
+          acted = true;
+        }
+      }
+
+      if (!acted && turnTicks > 0) {
+        turnTicks--;
+        if (turnTicks === 0) {
+          processTurn();
+          acted = true;
+        }
+      }
+
+      if (!acted && regenTicks > 0) {
+        regenTicks--;
+        if (regenTicks === 0) {
+          regenTicks = REGEN_TICKS;
+          regenPlayers();
+        }
+      }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Start me up
     function initGame() {
       const playerContainer = document.getElementById('player-party');
       const shuffledNames = LAB.shuffle(PLAYER_NAME_POOL);
       const shuffledIcons = LAB.shuffle(PLAYER_ICON_POOL);
 
-      // Create players
       for (let i = 0; i < 3; i++) {
         const p = createChar(shuffledNames[i], shuffledIcons[i], 30, 10, 'players', `p${i}`);
         players.push(p);
         renderMember(playerContainer, p);
       }
 
-      // Regen loop
-      setInterval(() => {
-        if (gameWon) return;
-        players.forEach(p => {
-          if (p.alive && p.hp.current < p.hp.max) {
-            const regen = LAB.randInt(p.level, p.level + 4);
-            p.hp.current = Math.min(p.hp.max, p.hp.current + regen);
-            addLog(`${p.icon} ${p.name} regenerates for ${regen} HP!`);
-            updateCharUI(p);
-          }
-        });
-      }, 5000);
-
+      regenTicks = REGEN_TICKS;
       startBattle();
+      setInterval(tick, TICK_MS);
     }
 
     initGame();

@@ -38,8 +38,7 @@ https://en.wikipedia.org/wiki/Unknown_Pleasures
       height: 80vh;
     }
 
-    canvas,
-    #passages {
+    canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -73,16 +72,17 @@ https://en.wikipedia.org/wiki/Unknown_Pleasures
 <body>
   <main id="main">
     <canvas id="canvas"></canvas>
-    <nav id="links" aria-label="Forty passages"></nav>
+    <nav id="links"></nav>
   </main>
 
   <script src="../../common/labyrinth.js"></script>
   <script>
     const LAB = new Labyrinth('cp-1919');
 
-    const canvas = document.getElementById('canvas');
-    const context = canvas.getContext('2d');
     const links = document.getElementById('links');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d', { alpha: false });
+
     const lineCount = 40;
     const pointCount = 180;
 
@@ -135,7 +135,7 @@ https://en.wikipedia.org/wiki/Unknown_Pleasures
     }
 
     function makeLinks() {
-      links.innerHTML = '';
+      links.replaceChildren();
       for (let i = 0; i < lineCount; i++) {
         const link = document.createElement('a');
         link.href = LAB.pageRandomiser.nextOne();
@@ -293,10 +293,6 @@ https://en.wikipedia.org/wiki/Unknown_Pleasures
       }
     });
 
-    makeLinks();
-    resize();
-    requestAnimationFrame(draw);
-
     let resizeTimeout;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimeout);
@@ -310,6 +306,10 @@ https://en.wikipedia.org/wiki/Unknown_Pleasures
     document.addEventListener('keydown', (e) => {
       LAB.handleKeydown(e, init);
     });
+
+    makeLinks();
+    resize();
+    requestAnimationFrame(draw);
 
   </script>
 </body>

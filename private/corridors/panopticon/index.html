@@ -45,6 +45,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.1s ease-out;
+      pointer-events: auto;
     }
 
     .pupil {
@@ -88,7 +89,13 @@
     const main = document.getElementById('main');
     const eyes = [];
 
-    function createEye() {
+    // Base eye dimensions (before scale).
+    const EYE_SIZE = 40;
+
+    // Minimum gap between eye bounding boxes, in pixels.
+    const MARGIN = 4;
+
+    function createEye(x, y, scale) {
       const eye = document.createElement('a');
       eye.href = LAB.pageRandomiser.nextOne();
       eye.className = 'eye';
@@ -101,13 +108,8 @@
       pupil.appendChild(reflection);
       eye.appendChild(pupil);
 
-      const x = LAB.rand(0, window.innerWidth - 50);
-      const y = LAB.rand(0, window.innerHeight - 50);
-
       eye.style.left = x + 'px';
       eye.style.top = y + 'px';
-
-      const scale = LAB.rand(2, 4);
       eye.style.transform = `scale(${scale})`;
       eye.dataset.baseScale = scale;
 
@@ -135,9 +137,42 @@
     function init() {
       main.replaceChildren();
       eyes.length = 0;
-      for (let i = 0; i < 30; i++) {
-        eyes.push(createEye());
+
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      const count = 30;
+
+      // Place eyes without visual overlap.
+      // Each placement records its visual bounding box.
+      // Reject candidates that intersect any existing box.
+      const placed = [];
+      const maxAttempts = count * 80;
+      let attempts = 0;
+
+      while (placed.length < count && attempts < maxAttempts) {
+        attempts++;
+        const scale = LAB.rand(2, 4);
+        const w = EYE_SIZE * scale;
+        const h = EYE_SIZE * scale;
+        const maxX = winW;
+        const maxY = winH;
+        if (maxX <= 0 || maxY <= 0) break;
+        const x = LAB.rand(0, maxX);
+        const y = LAB.rand(0, maxY);
+        const overlaps = placed.some(p =>
+          !(x + w + MARGIN <= p.x ||
+            p.x + p.w + MARGIN <= x ||
+            y + h + MARGIN <= p.y ||
+            p.y + p.h + MARGIN <= y)
+        );
+        if (overlaps) continue;
+        placed.push({ x, y, w, h, scale });
       }
+
+      for (const p of placed) {
+        eyes.push(createEye(p.x, p.y, p.scale));
+      }
+
       updateGaze(lastMouseX, lastMouseY);
     }
 

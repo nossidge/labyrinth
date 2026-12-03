@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" class=" idc0_343 lpqkvdzoda"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cuckoo</title>
+<style>
+*{margin:0;padding:0}
+body{background:#1a1018;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh;flex-direction:column}
+canvas{display:block}
+p{position:fixed;bottom:16px;left:0;right:0;text-align:center;font:11px/1.6 Georgia,serif;color:#333;letter-spacing:0.08em}
+p a{color:#444;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="500" height="600"></canvas>
+<p>every visit winds the clock · every person who walks in keeps it ticking<br><a href="https://xiaoni.liahuas.top/">xiaoni.liahuas.top</a></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let w,h,clicks=0,lastClick=0;
+
+function resize(){
+  w=c.width=Math.min(innerWidth,500);
+  h=c.height=Math.min(innerHeight-40,600);
+}
+
+function draw(t){
+  x.fillStyle='#1a1018';
+  x.fillRect(0,0,w,h);
+  
+  const cx=w/2,cy=h/2-30;
+  const r=80;
+  
+  // pendulum
+  const decay=Math.max(0,1-((t-lastClick)/15000));
+  const swing=decay*Math.sin(t/500)*0.4;
+  const px=cx+Math.sin(swing)*100;
+  const py=cy+r+40+Math.cos(swing)*10;
+  
+  x.beginPath();
+  x.moveTo(cx,cy+r+10);
+  x.lineTo(px,py);
+  x.strokeStyle=`rgba(200,170,100,${0.3+decay*0.5})`;
+  x.lineWidth=1.5;
+  x.stroke();
+  
+  // pendulum bob
+  x.beginPath();
+  x.arc(px,py,8,0,Math.PI*2);
+  x.fillStyle=`rgba(200,170,80,${0.4+decay*0.5})`;
+  x.fill();
+  
+  // clock face
+  x.beginPath();
+  x.arc(cx,cy,r,0,Math.PI*2);
+  x.fillStyle='#f5f0e0';
+  x.fill();
+  x.strokeStyle='#8a7550';
+  x.lineWidth=3;
+  x.stroke();
+  
+  // hour marks
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6-Math.PI/2;
+    const x1=cx+Math.cos(a)*(r-12);
+    const y1=cy+Math.sin(a)*(r-12);
+    const x2=cx+Math.cos(a)*(r-4);
+    const y2=cy+Math.sin(a)*(r-4);
+    x.beginPath();
+    x.moveTo(x1,y1);
+    x.lineTo(x2,y2);
+    x.strokeStyle='#5a4a30';
+    x.lineWidth=2;
+    x.stroke();
+  }
+  
+  // hands - slow down as decay approaches 0
+  const speed=0.2+decay*0.8;
+  const sec=(t/1000*speed)%(Math.PI*2);
+  const min=sec/60;
+  const hr=min/12;
+  
+  // minute hand
+  x.beginPath();
+  x.moveTo(cx,cy);
+  x.lineTo(cx+Math.cos(min-Math.PI/2)*(r-25),cy+Math.sin(min-Math.PI/2)*(r-25));
+  x.strokeStyle='#3a3020';
+  x.lineWidth=2.5;
+  x.stroke();
+  
+  // hour hand
+  x.beginPath();
+  x.moveTo(cx,cy);
+  x.lineTo(cx+Math.cos(hr-Math.PI/2)*(r-40),cy+Math.sin(hr-Math.PI/2)*(r-40));
+  x.strokeStyle='#3a3020';
+  x.lineWidth=3;
+  x.stroke();
+  
+  // second hand
+  x.beginPath();
+  x.moveTo(cx,cy);
+  x.lineTo(cx+Math.cos(sec-Math.PI/2)*(r-15),cy+Math.sin(sec-Math.PI/2)*(r-15));
+  x.strokeStyle=`rgba(180,60,30,${0.3+decay*0.7})`;
+  x.lineWidth=1;
+  x.stroke();
+  
+  // center
+  x.beginPath();
+  x.arc(cx,cy,3,0,Math.PI*2);
+  x.fillStyle='#3a3020';
+  x.fill();
+  
+  // click count
+  x.font='13px Georgia';
+  x.fillStyle=`rgba(200,170,100,${0.2+decay*0.4})`;
+  x.textAlign='center';
+  if(clicks>0){
+    x.fillText(clicks+(clicks===1?' visit':' visits'),cx,cy+r+90);
+  }else{
+    x.fillText('click to wind',cx,cy+r+90);
+  }
+  
+  // if decayed, clock nearly stops
+  if(decay<0.01){
+    x.fillStyle='rgba(200,170,100,0.15)';
+    x.fillText('waiting',cx,cy+r+110);
+  }
+  
+  requestAnimationFrame(draw);
+}
+
+addEventListener('resize',resize);
+addEventListener('click',()=>{
+  clicks++;
+  lastClick=performance.now();
+});
+
+resize();
+requestAnimationFrame(draw);
+</script>
+
+
+</body></html>

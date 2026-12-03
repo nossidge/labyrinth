@@ -97,7 +97,7 @@ The CSS effects are really subtle, but I think they work.
       pointer-events: none;
     }
 
-    /* The PNG is visible but ignores pointer events */
+    /* The image is visible but ignores pointer events */
     .fish img {
       width: 100%;
       height: 100%;
@@ -108,7 +108,6 @@ The CSS effects are really subtle, but I think they work.
       transition: filter 0.3s ease;
     }
 
-    /* The SVG sits on top, is invisible, and ignores pointer events by default */
     .fish svg {
       position: absolute;
       top: 0;
@@ -119,13 +118,11 @@ The CSS effects are really subtle, but I think they work.
       pointer-events: none;
     }
 
-    /* Only the hit-area path captures pointer events */
     .fish svg .hit-area {
       pointer-events: fill;
     }
 
-    /* When JS adds the hovered class, style the img */
-    .fish.hovered img {
+    .fish:has(.hit-area:hover) img {
       filter: drop-shadow(0 6px 16px rgba(100, 200, 255, 0.6)) brightness(1.1);
     }
 
@@ -276,14 +273,6 @@ The CSS effects are really subtle, but I think they work.
   <script src="../../common/labyrinth.js"></script>
   <script>
     const LAB = new Labyrinth('koi-pond');
-
-    // When the SVG is hovered over, apply the class to the closest PNG
-    document.querySelectorAll('.hit-area').forEach(path => {
-      const fish = path.closest('.fish');
-      path.addEventListener('mouseenter', () => fish.classList.add('hovered'));
-      path.addEventListener('mouseleave', () => fish.classList.remove('hovered'));
-    });
-
   </script>
 </body>
 

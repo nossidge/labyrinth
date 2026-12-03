@@ -7,27 +7,23 @@
   <meta name="description" content="It feels so good swimming in your stomach">
   <title>Jagged and little</title>
   <style>
-    :root {
-      --bg-color: #1a1a1a;
-      --text-color: #00ff00;
-    }
-
     * {
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
     }
 
+    html,
     body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      overflow: hidden;
-      font-family: "Courier New", Courier, monospace;
-      height: 100vh;
       width: 100vw;
+      height: 100vh;
+      background-color: #1a1a1a;
+      color: #00ff00;
+      font-family: "Courier New", Courier, monospace;
+      overflow: hidden;
     }
 
-    #container {
+    main {
       position: relative;
       width: 100%;
       height: 100%;
@@ -43,73 +39,75 @@
       text-decoration: none;
       z-index: 10;
       top: -150px;
-      /* Start off-screen */
+      animation: fall var(--dur, 8s) linear var(--delay, 0s) infinite;
       animation-fill-mode: backwards;
-      /* Apply 0% state during delay */
     }
 
     .pill {
       position: relative;
       box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5);
-      transition: transform 0.2s ease-in-out;
       border: 1px solid rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease-in-out;
     }
 
     .pill-link:hover .pill {
-      transform: scale(1.2) rotate(15deg);
       filter: brightness(1.2);
+      transform: scale(1.2) rotate(15deg);
     }
 
-    /* Capsule shape */
     .capsule {
+      display: flex;
       width: 30px;
       height: 70px;
       border-radius: 15px;
       overflow: hidden;
-      display: flex;
       flex-direction: column;
     }
 
     .capsule .top {
-      height: 50%;
       width: 100%;
+      height: 50%;
     }
 
     .capsule .bottom {
-      height: 50%;
       width: 100%;
+      height: 50%;
     }
 
-    /* Round tablet shape */
     .tablet {
+      display: flex;
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .tablet::after {
-      content: "";
       position: absolute;
       width: 100%;
       height: 1px;
       background: rgba(0, 0, 0, 0.2);
+      content: "";
     }
 
-    /* Text on pills */
     .pill-text {
       position: absolute;
+      width: 100%;
+      color: rgba(0, 0, 0, 0.4);
       font-size: 8px;
       font-weight: bold;
-      color: rgba(0, 0, 0, 0.4);
-      pointer-events: none;
       text-transform: uppercase;
-      width: 100%;
       text-align: center;
+      pointer-events: none;
       top: 50%;
       transform: translateY(-50%);
+    }
+
+    @media (orientation: landscape) {
+      .pill-link {
+        animation-name: fall-l;
+      }
     }
 
     @keyframes fall {
@@ -118,22 +116,32 @@
       }
 
       100% {
-        transform: translateY(120vh) rotate(360deg);
+        transform: translateY(calc(100vh + 400px)) rotate(360deg);
+      }
+    }
+
+    @keyframes fall-l {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+      }
+
+      100% {
+        transform: translateY(calc(100vh + 400px)) rotate(360deg);
       }
     }
   </style>
 </head>
 
 <body>
-  <div id="container"></div>
+  <main id="main"></main>
 
   <script src="../../common/labyrinth.js"></script>
   <script>
     const LAB = new Labyrinth('pills');
 
-    const container = document.getElementById('container');
+    const main = document.getElementById('main');
 
-    const pillColors = [
+    const pillColours = [
       { top: '#ff3366', bottom: '#ffffff' }, // Pink/White
       { top: '#33ccff', bottom: '#ffffff' }, // Blue/White
       { top: '#ffff33', bottom: '#ff9900' }, // Yellow/Orange
@@ -146,13 +154,15 @@
 
     const pillTexts = ['XAN', 'PRO', '50mg', '20mg', 'RX', 'TAB', 'ZLO', 'VAL', 'AMB'];
 
+    const pillCount = 60;
+
     function createPill() {
       const link = document.createElement('a');
       link.href = LAB.pageRandomiser.nextOne();
       link.className = 'pill-link';
 
       const type = LAB.chance(0.6) ? 'capsule' : 'tablet';
-      const colors = LAB.sample(pillColors);
+      const colours = LAB.sample(pillColours);
 
       const pill = document.createElement('div');
       pill.className = `pill ${type}`;
@@ -160,16 +170,16 @@
       if (type === 'capsule') {
         const top = document.createElement('div');
         top.className = 'top';
-        top.style.backgroundColor = colors.top;
+        top.style.backgroundColor = colours.top;
 
         const bottom = document.createElement('div');
         bottom.className = 'bottom';
-        bottom.style.backgroundColor = colors.bottom;
+        bottom.style.backgroundColor = colours.bottom;
 
         pill.appendChild(top);
         pill.appendChild(bottom);
       } else {
-        pill.style.backgroundColor = colors.top;
+        pill.style.backgroundColor = colours.top;
       }
 
       if (LAB.chance(0.7)) {
@@ -182,19 +192,17 @@
       link.style.left = LAB.rand(0, 100) + '%';
 
       const duration = LAB.rand(5, 15);
-      const delay = LAB.rand(-10, 0); // A negative delay means it starts mid-fall
-      link.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+      const delay = LAB.rand(-10, 0);
+      link.style.setProperty('--dur', `${duration}s`);
+      link.style.setProperty('--delay', `${delay}s`);
 
-      // Random scale
       const scale = LAB.rand(0.5, 1.5);
       link.style.transform = `scale(${scale})`;
 
       link.appendChild(pill);
-      container.appendChild(link);
+      main.appendChild(link);
     }
 
-    // Spawn the pills
-    const pillCount = 60;
     for (let i = 0; i < pillCount; i++) {
       createPill();
     }

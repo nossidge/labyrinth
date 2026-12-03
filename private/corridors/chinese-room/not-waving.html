@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" class=" idc0_343 plavj"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>not waving</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a2a3a;overflow:hidden;height:100vh;width:100vw;cursor:default;font-family:Georgia,serif}
+canvas{display:block;position:absolute;top:0;left:0}
+.credit{position:fixed;bottom:12px;right:16px;font-size:11px;color:rgba(255,255,255,0.15);z-index:10}
+.credit a{color:rgba(255,255,255,0.2);text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="2078" height="803"></canvas>
+<div class="credit">after Stevie Smith · <a href="https://xiaoni.liahuas.top/">xiaoni</a></div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// water level rises each time you leave and come back
+const STORAGE_KEY = 'not-waving-visits';
+let visits = parseInt(localStorage.getItem(STORAGE_KEY) || '0');
+const MAX_VISITS = 12;
+
+// hand position
+const handBaseY = 0.35; // fraction from top where hand starts
+const handX = 0.5;
+
+// water level: starts at 0.7 (70% from top), rises with visits
+function waterLevel() {
+  let base = 0.7;
+  let rise = visits * 0.03; // each visit raises 3%
+  return Math.max(base - rise, 0.15); // don't go above 15%
+}
+
+let mouseIn = true;
+let waveAngle = 0;
+let drownOffset = 0;
+let gone = visits >= MAX_VISITS;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // leaving — increment
+    visits++;
+    localStorage.setItem(STORAGE_KEY, visits.toString());
+    if (visits >= MAX_VISITS) gone = true;
+  }
+});
+
+// wave animation
+function drawHand(t) {
+  if (gone) return;
+  
+  let wl = waterLevel();
+  let waterY = H * wl;
+  let hx = W * handX;
+  let hy = H * handBaseY;
+  
+  // hand is above water when waving, sinks when not looking
+  // but you only see it when you're looking (mouseIn is always true on the page)
+  
+  // waving motion
+  waveAngle = Math.sin(t * 3) * 0.3;
+  
+  // draw arm + hand
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(waveAngle);
+  
+  // arm
+  ctx.strokeStyle = `rgba(220, 200, 180, ${1 - visits/MAX_VISITS * 0.5})`;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 40);
+  ctx.lineTo(0, -30);
+  ctx.stroke();
+  
+  // hand (five fingers simplified)
+  let fingerAlpha = 1 - visits/MAX_VISITS * 0.6;
+  ctx.strokeStyle = `rgba(220, 200, 180, ${fingerAlpha})`;
+  ctx.lineWidth = 2;
+  // palm
+  ctx.beginPath();
+  ctx.arc(0, -35, 8, 0, Math.PI * 2);
+  ctx.stroke();
+  // fingers
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 3, -43);
+    ctx.lineTo(i * 4, -55);
+    ctx.stroke();
+  }
+  
+  ctx.restore();
+}
+
+function drawWater(t) {
+  let wl = waterLevel();
+  let waterY = H * wl;
+  
+  ctx.fillStyle = '#0d1b2a';
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, waterY);
+  
+  // wavy surface
+  for (let x = 0; x <= W; x += 4) {
+    let wave = Math.sin(x * 0.01 + t * 1.5) * 6 
+             + Math.sin(x * 0.023 + t * 0.7) * 4
+             + Math.sin(x * 0.005 + t * 0.3) * 8;
+    ctx.lineTo(x, waterY + wave);
+  }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+  
+  // surface highlight
+  ctx.strokeStyle = `rgba(100, 140, 180, ${0.15 - visits * 0.008})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 4) {
+    let wave = Math.sin(x * 0.01 + t * 1.5) * 6 
+             + Math.sin(x * 0.023 + t * 0.7) * 4
+             + Math.sin(x * 0.005 + t * 0.3) * 8;
+    if (x === 0) ctx.moveTo(x, waterY + wave);
+    else ctx.lineTo(x, waterY + wave);
+  }
+  ctx.stroke();
+}
+
+function drawText() {
+  if (gone) {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.font = '14px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('much too far out', W/2, H/2);
+  }
+}
+
+function draw(t) {
+  t /= 1000;
+  ctx.clearRect(0, 0, W, H);
+  
+  // sky gradient
+  let grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#1a2a3a');
+  grad.addColorStop(0.5, '#1e3348');
+  grad.addColorStop(1, '#0d1b2a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  
+  drawHand(t);
+  drawWater(t);
+  drawText();
+  
+  requestAnimationFrame(draw);
+}
+
+requestAnimationFrame(draw);
+</script>
+
+
+</body></html>

@@ -249,7 +249,7 @@ corridors:
     title: Pills
     created: 2026-01-28 00:12
     links: 60
-    tags: [abstract, emoji]
+    tags: [abstract, mobile]
     visual_description: >-
       Sixty animated pills fall continuously down a dark grid background. Each pill is either a two-toned capsule or a round tablet in varied colour combinations (pink/white, blue/white, yellow/orange, etc.). Most pills bear abbreviated prescription text ("XAN", "PRO", "50mg", etc.). Each pill is a link to a random corridor.
   - id: cloudflare

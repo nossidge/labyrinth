@@ -348,10 +348,7 @@ https://en.wikipedia.org/wiki/Voronoi_diagram
     window.addEventListener('resize', basicResize);
 
     document.addEventListener('keydown', (e) => {
-      LAB.handleKeydown(e, () => {
-        init();
-        scheduleRender();
-      });
+      LAB.handleKeydown(e, basicResize);
     });
 
     init();

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 
+<!--
+Also see `patchwork`
+-->
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +12,8 @@
   <title>Wallpaper samples</title>
   <style>
     :root {
-      --cols: 1;
-      --rows: 1;
+      --cols: 3;
+      --rows: 3;
       --light: #efe6d2;
       --dark: #1a1a1a;
     }
@@ -162,23 +166,22 @@
     ];
 
     const recentPatternsSize = 3;
-    let mostRecentPatters = [];
-    let cells = [];
+    let mostRecentPatterns = [];
 
     // Get a random pattern, but exclude the ones most recently used
     function randomPattern() {
-      const availablePatterns = PATTERNS.filter(p => !mostRecentPatters.includes(p));
-      const pattern = LAB.sample(availablePatterns);
-      mostRecentPatters.push(pattern);
-      if (mostRecentPatters.length > recentPatternsSize) {
-        mostRecentPatters.shift();
+      const available = PATTERNS.filter(p => !mostRecentPatterns.includes(p));
+      const pattern = LAB.sample(available.length ? available : PATTERNS);
+      mostRecentPatterns.push(pattern);
+      if (mostRecentPatterns.length > recentPatternsSize) {
+        mostRecentPatterns.shift();
       }
       return pattern;
     }
 
     function init() {
-      main.innerHTML = '';
-      cells = [];
+      main.replaceChildren();
+
       const cellSize = LAB.randInt(100, 180);
       const cols = Math.max(3, Math.floor(window.innerWidth / cellSize));
       const rows = Math.max(3, Math.floor(window.innerHeight / cellSize));
@@ -194,7 +197,6 @@
           a.classList.add(randomPattern());
         });
         main.appendChild(a);
-        cells.push(a);
       }
     }
 

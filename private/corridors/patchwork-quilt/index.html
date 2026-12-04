@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+Also see `wallpaper-samples`
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="no use crying over quilt silk">
+  <title>Lilo & Stitch</title>
+  <style>
+    :root {
+      --cols: 3;
+      --rows: 3;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #1a100c;
+      overflow: hidden;
+    }
+
+    #quilt {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      grid-template-rows: repeat(var(--rows), 1fr);
+    }
+
+    .patch {
+      --a: #e8d9b8;
+      --b: #b3452f;
+      display: block;
+      text-decoration: none;
+      border: 1.5px dashed rgba(235, 220, 190, 0.35);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border-radius: 3px;
+    }
+
+    .patch::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(235, 220, 190, 0.22);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .patch:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+    /* Patchwork patterns are all CSS, using variables for the colours */
+    .p-solid {
+      background: var(--a);
+    }
+
+    .p-stripes-d {
+      background: repeating-linear-gradient(45deg, var(--a) 0 10px, var(--b) 10px 20px);
+    }
+
+    .p-stripes-v {
+      background: repeating-linear-gradient(90deg, var(--a) 0 10px, var(--b) 10px 20px);
+    }
+
+    .p-plaid {
+      background:
+        repeating-linear-gradient(0deg, var(--a) 0 12px, var(--b) 12px 24px),
+        repeating-linear-gradient(90deg, var(--a) 0 12px, var(--b) 12px 24px);
+    }
+
+    .p-dots {
+      background: radial-gradient(circle, var(--b) 2.5px, transparent 3.5px), var(--a);
+      background-size: 14px 14px;
+    }
+
+    .p-lattice {
+      background:
+        repeating-linear-gradient(45deg, transparent 0 11px, var(--b) 11px 12px),
+        repeating-linear-gradient(-45deg, transparent 0 11px, var(--b) 11px 12px),
+        var(--a);
+    }
+
+    .p-zigzag {
+      background: repeating-linear-gradient(45deg,
+          var(--a) 0 8px, var(--b) 8px 16px, var(--b) 16px 24px, var(--a) 24px 32px);
+    }
+  </style>
+</head>
+
+<body>
+  <main id="quilt"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('patchwork-quilt');
+
+    const quilt = document.getElementById('quilt');
+
+    const PATTERNS = [
+      'p-solid',
+      'p-stripes-d',
+      'p-stripes-v',
+      'p-plaid',
+      'p-dots',
+      'p-lattice',
+      'p-zigzag',
+    ];
+
+    const palette = [
+      ['#b3452f', '#e8d9b8'],
+      ['#2e6e6b', '#e8d9b8'],
+      ['#e0a63c', '#8a3f2e'],
+      ['#8a3f6e', '#e8d9b8'],
+      ['#4a6e2e', '#e8d9b8'],
+      ['#5a4a72', '#e8d9b8'],
+      ['#c96f4a', '#2e6e6b'],
+      ['#e8d9b8', '#b3452f'],
+    ];
+
+    const recentPatternsSize = 3;
+    let mostRecentPatterns = [];
+
+    // Get a random pattern, but exclude the ones most recently used
+    function randomPattern() {
+      const available = PATTERNS.filter(p => !mostRecentPatterns.includes(p));
+      const pattern = LAB.sample(available.length ? available : PATTERNS);
+      mostRecentPatterns.push(pattern);
+      if (mostRecentPatterns.length > recentPatternsSize) {
+        mostRecentPatterns.shift();
+      }
+      return pattern;
+    }
+
+    function setPalette(patch) {
+      const [a, b] = LAB.sample(palette);
+      patch.style.setProperty('--a', a);
+      patch.style.setProperty('--b', b);
+    }
+
+    function setPattern(patch, name) {
+      PATTERNS.forEach(p => patch.classList.remove(p));
+      patch.classList.add(name);
+    }
+
+    function restyle(patch) {
+      setPalette(patch);
+      setPattern(patch, randomPattern());
+    }
+
+    function init() {
+      quilt.replaceChildren();
+      mostRecentPatterns = [];
+
+      const cellSize = LAB.randInt(100, 180);
+      const cols = Math.max(3, Math.floor(window.innerWidth / cellSize));
+      const rows = Math.max(3, Math.floor(window.innerHeight / cellSize));
+      document.documentElement.style.setProperty('--cols', cols);
+      document.documentElement.style.setProperty('--rows', rows);
+
+      for (let i = 0; i < cols * rows; i++) {
+        const patch = document.createElement('a');
+        patch.href = LAB.pageRandomiser.nextOne();
+        patch.className = 'patch ' + randomPattern();
+        setPalette(patch);
+        patch.addEventListener('mouseenter', () => restyle(patch));
+        quilt.appendChild(patch);
+      }
+    }
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(init, 200);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    init();
+  </script>
+</body>
+
+</html>

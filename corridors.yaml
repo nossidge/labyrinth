@@ -2436,3 +2436,10 @@ corridors:
     tags: [game, mobile]
     visual_description: >-
       A 6x6 grid of small square lights centred on a dark background, framed on all four edges by a row of small buttons. The top buttons flip every light in a column, the bottom buttons shift a column down by one, the left buttons flip every light in a row, and the right buttons shift a row to the right by one. The lights start in a random configuration. Each lit light is a clickable link to a random corridor, while unlit lights do not link. Pressing any key re-randomises the pattern.
+  - id: patchwork-quilt
+    title: Patchwork quilt
+    created: 2026-12-04 21:14
+    links: dynamic
+    tags: [abstract, mobile]
+    visual_description: >-
+      A full-screen quilt of fabric patches. Each patch shows a CSS pattern - solid, diagonal stripes, vertical stripes, plaid, polka dots, lattice, or zigzag - in a random two-colour palette of muted tones. The grid dimensions adapt to the viewport. Hovering over a patch replaces it with a new random pattern and palette. Each patch is a clickable link to a random corridor.

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+https://en.wikipedia.org/wiki/Magic_square
+These generated ones are without the diagonals though.
+That's why they are only semi-magic.
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="She don't love me like you">
+  <title>= 34</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      display: flex;
+      min-height: 100dvh;
+      background-color: #1a1a1e;
+      color: #eeeeee;
+      font-family: monospace;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    main {
+      position: relative;
+      width: min(640px, 92svmin);
+      aspect-ratio: 1;
+      container-type: size;
+    }
+
+    .layer {
+      display: grid;
+      padding: 6.25cqw;
+      gap: 5cqw;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+
+    #layer-top {
+      position: relative;
+      height: 100%;
+      z-index: 3;
+    }
+
+    #layer-black {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      transform: translate(calc(var(--ox, 0) * 2.5cqw), calc(var(--oy, 0) * 2.5cqw));
+    }
+
+    #layer-black .shadow-square {
+      background-color: #000000;
+    }
+
+    #layer-red {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      transform: translate(calc(var(--ox, 0) * 5cqw), calc(var(--oy, 0) * 5cqw));
+    }
+
+    #layer-red .shadow-square {
+      background-color: #ff0055;
+    }
+
+    .top-square {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      color: #ffffff;
+      background-color: #2a2a30;
+      border: 2px solid #555566;
+      font-size: max(14px, 2.8125cqw);
+      font-weight: bold;
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      overflow: hidden;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .top-square:hover,
+    .top-square:focus {
+      background-color: #ffaa00;
+      color: #1a1a1e;
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    #crt-scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+      background-size: 100% 2px;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="crt-scanlines"></div>
+  <main id="main">
+    <div id="layer-top" class="layer"></div>
+    <div id="layer-black" class="layer"></div>
+    <div id="layer-red" class="layer"></div>
+  </main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('semimagic-squares');
+
+    const main = document.getElementById('main');
+    const layerTop = document.getElementById('layer-top');
+    const layerBlack = document.getElementById('layer-black');
+    const layerRed = document.getElementById('layer-red');
+
+    const TARGET = 34;
+    let words = [];
+
+    function generateSquare() {
+      const rowOptions = [];
+      for (let a = 1; a <= 13; a++) {
+        for (let b = a + 1; b <= 14; b++) {
+          for (let c = b + 1; c <= 15; c++) {
+            const d = TARGET - a - b - c;
+            if (d > c && d <= 16) rowOptions.push([a, b, c, d]);
+          }
+        }
+      }
+
+      const used = new Set();
+      const colSums = [0, 0, 0, 0];
+      const result = [];
+
+      function permutations(row) {
+        const output = [];
+        const remaining = [...row];
+        const current = [];
+
+        function next() {
+          if (remaining.length === 0) { output.push([...current]); return; }
+          for (let i = 0; i < remaining.length; i++) {
+            current.push(remaining.splice(i, 1)[0]);
+            next();
+            remaining.splice(i, 0, current.pop());
+          }
+        }
+        next();
+        return output;
+      }
+
+      function solve(rowIndex) {
+        if (rowIndex === 4) return true;
+        const candidates = rowOptions.filter(row => row.every(v => !used.has(v)));
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+        for (const combo of candidates) {
+          let placements = permutations(combo);
+          if (rowIndex === 3) {
+            placements = placements.filter(row => row.every((v, i) => colSums[i] + v === TARGET));
+          } else {
+            placements = placements.filter(row => row.every((v, i) => colSums[i] + v <= TARGET));
+          }
+          for (let i = placements.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [placements[i], placements[j]] = [placements[j], placements[i]];
+          }
+          for (const row of placements) {
+            row.forEach((v, i) => { used.add(v); colSums[i] += v; });
+            result.push(row);
+            if (solve(rowIndex + 1)) return true;
+            row.forEach((v, i) => { used.delete(v); colSums[i] -= v; });
+            result.pop();
+          }
+        }
+        return false;
+      }
+
+      solve(0);
+      return result.flat();
+    }
+
+    function makeRects(layer, count) {
+      for (let i = 0; i < count; i++) {
+        const rect = document.createElement('div');
+        rect.className = 'shadow-square';
+        layer.appendChild(rect);
+      }
+    }
+
+    function buildTags() {
+      layerTop.replaceChildren();
+      words.forEach(word => {
+        const tag = document.createElement('a');
+        tag.href = LAB.pageRandomiser.nextOne();
+        tag.className = 'top-square';
+        tag.innerText = word;
+        layerTop.appendChild(tag);
+      });
+    }
+
+    function moveShadows(x, y) {
+      main.style.setProperty('--ox', -x);
+      main.style.setProperty('--oy', -y);
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const x = e.clientX / window.innerWidth * 2 - 1;  // -1 (left) to 1 (right)
+      const y = e.clientY / window.innerHeight * 2 - 1; // -1 (top) to 1 (bottom)
+      moveShadows(x, y);
+    });
+
+    function init() {
+      words = generateSquare();
+      buildTags();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    init();
+    makeRects(layerRed, 16);
+    makeRects(layerBlack, 16);
+    moveShadows(-0.4, -0.4);
+
+  </script>
+</body>
+
+</html>

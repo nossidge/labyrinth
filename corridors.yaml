@@ -2450,3 +2450,10 @@ corridors:
     tags: [crt, maths, mobile, parallax]
     visual_description: >-
       A 4x4 semimagic square of the numbers 1 to 16, arranged so that every row and column, (but not diagonal) sums to 34. Black and red shadow copies of the square drift behind the grid, following the mouse position. Hovering over a square turns it amber. Each square is a link to a random corridor. Clicking the background or pressing a key regenerates a new set of numbers.
+  - id: wandering-squares
+    title: Wandering Squares
+    created: 2026-12-06 23:19
+    links: 49
+    tags: [abstract, mobile]
+    visual_description: >-
+      A 7x7 grid of brightly coloured squares on a purple background. Every couple of seconds the squares shuffle to new cells in the grid. Clicking the background or pressing any key changes the squares colours. Every square is a clickable link to a random corridor.

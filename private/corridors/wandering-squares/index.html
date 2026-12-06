@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="I wandered lonely as a square">
+  <title>Whither shall I wander?</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #2d1b69;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main {
+      position: relative;
+      width: min(490px, 92svmin);
+      aspect-ratio: 1;
+    }
+
+    .square {
+      position: absolute;
+      transition:
+        left 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        top 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('wandering-squares');
+
+    const main = document.getElementById('main');
+
+    const colours = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6b9d', '#c084fc'];
+    const colourRandomiser = new LAB.CyclicRandomiser(colours);
+    const positions = [];
+    const squares = [];
+
+    const gridSize = 7;
+    const cellPercent = 100 / gridSize;
+
+    function init() {
+      for (let row = 0; row < gridSize; row++) {
+        for (let col = 0; col < gridSize; col++) {
+          positions.push({
+            x: col * cellPercent,
+            y: row * cellPercent,
+          });
+        }
+      }
+
+      const shuffledPositions = LAB.shuffle(positions);
+      for (let i = 0; i < positions.length; i++) {
+        const square = document.createElement('a');
+        square.className = 'square';
+        square.href = LAB.pageRandomiser.nextOne();
+        square.style.width = cellPercent + '%';
+        square.style.height = cellPercent + '%';
+        square.style.background = colourRandomiser.nextOne();
+        square.style.left = shuffledPositions[i].x + '%';
+        square.style.top = shuffledPositions[i].y + '%';
+        square.style.opacity = LAB.rand(0.7, 1.0);
+        main.appendChild(square);
+        squares.push({ el: square, posIndex: i });
+      }
+    }
+
+    function randomiseSquarePositions() {
+      const shuffled = LAB.shuffle(positions);
+      squares.forEach((square, i) => {
+        square.el.style.left = shuffled[i].x + '%';
+        square.el.style.top = shuffled[i].y + '%';
+      });
+    }
+
+    function randomiseSquareColours() {
+      for (const square of squares) {
+        square.el.style.background = colourRandomiser.nextOne();
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) randomiseSquareColours();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, randomiseSquareColours);
+    });
+
+    init();
+
+    setInterval(randomiseSquarePositions, 2500);
+
+  </script>
+</body>
+
+</html>

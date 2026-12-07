@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ned Sherrin">
+  <title>bodmas</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: monospace;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    main {
+      display: grid;
+      padding: 12px;
+      border: 2px dashed #cccccc;
+      gap: 12px;
+    }
+
+    .node {
+      display: flex;
+      width: 36px;
+      height: 36px;
+      color: #ffffff;
+      border: 2px dashed #cccccc;
+      font-size: 16px;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .node:hover {
+      background-color: #ffffff;
+      color: #222222;
+      border-style: solid;
+      border-color: #ffffff;
+      box-shadow: 0 0 12px #ffffff;
+    }
+
+    .active-row,
+    .active-col {
+      border-style: solid;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('mathematical-sightlines');
+
+    const main = document.getElementById('main');
+    const glyphs = ['+', '−', '×', '÷', '='];
+
+    const GAP = 12;
+    const MARGIN = 64;
+    const CELL_SIZE = 36;
+    const CELL_AREA = CELL_SIZE + GAP;
+    const MAX_COLS = 16;
+    const MAX_ROWS = 10;
+
+    let nodes;
+    let cols = MAX_COLS;
+    let rows = MAX_ROWS;
+
+    function computeGrid() {
+      const availableW = window.innerWidth - MARGIN * 2;
+      const availableH = window.innerHeight - MARGIN * 2;
+      return {
+        cols: Math.min(MAX_COLS, Math.max(1, Math.floor(availableW / CELL_AREA))),
+        rows: Math.min(MAX_ROWS, Math.max(1, Math.floor(availableH / CELL_AREA))),
+      };
+    }
+
+    function setGridSize() {
+      main.style.gridTemplateColumns = `repeat(${cols}, ${CELL_SIZE}px)`;
+      main.style.gridTemplateRows = `repeat(${rows}, ${CELL_SIZE}px)`;
+    }
+
+    function init() {
+      const grid = computeGrid();
+      cols = grid.cols;
+      rows = grid.rows;
+
+      setGridSize();
+
+      main.replaceChildren();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const node = document.createElement('a');
+          node.href = LAB.pageRandomiser.nextOne();
+          node.className = 'node';
+          node.dataset.row = row;
+          node.dataset.col = col;
+          node.innerText = LAB.sample(glyphs);
+
+          node.addEventListener('mouseenter', () => highlightAxes(row, col));
+          node.addEventListener('mouseleave', clearHighlights);
+
+          main.appendChild(node);
+        }
+      }
+
+      nodes = document.querySelectorAll('.node');
+    }
+
+    function highlightAxes(targetR, targetC) {
+      nodes.forEach(node => {
+        const row = parseInt(node.dataset.row);
+        const col = parseInt(node.dataset.col);
+        if (row === targetR) {
+          node.classList.add('active-row');
+        }
+        if (col === targetC) {
+          node.classList.add('active-col');
+        }
+      });
+    }
+
+    function clearHighlights() {
+      nodes.forEach(node => {
+        node.classList.remove('active-row', 'active-col');
+      });
+    }
+
+    // Regenerate the grid when growing, otherwise trim the outer rows and columns
+    function resizeTo(newCols, newRows) {
+      if (newCols === cols && newRows === rows) return;
+
+      if (newCols > cols || newRows > rows) {
+        init();
+        return;
+      }
+
+      for (const el of Array.from(main.children)) {
+        if (Number(el.dataset.col) >= newCols || Number(el.dataset.row) >= newRows) {
+          el.remove();
+        }
+      }
+
+      cols = newCols;
+      rows = newRows;
+      setGridSize();
+      nodes = document.querySelectorAll('.node');
+    }
+
+    window.addEventListener('resize', () => {
+      const grid = computeGrid();
+      resizeTo(grid.cols, grid.rows);
+    });
+
+    init();
+
+  </script>
+</body>
+
+</html>

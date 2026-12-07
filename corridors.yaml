@@ -2457,3 +2457,10 @@ corridors:
     tags: [abstract, mobile]
     visual_description: >-
       A 7x7 grid of brightly coloured squares on a purple background. Every couple of seconds the squares shuffle to new cells in the grid. Clicking the background or pressing any key changes the squares colours. Every square is a clickable link to a random corridor.
+  - id: mathematical-sightlines
+    title: Mathematical Sightlines
+    created: 2026-12-07 12:50
+    links: dynamic
+    tags: [abstract, mobile, unicode]
+    visual_description: >-
+      A grid of square cells with dashed borders on a black background, each with a random mathematical operator (+, −, ×, ÷, =) in white monospace type. Hovering over a cell highlights the other cells in its row and column to solid borders, showing the sightline across the grid. The grid dimensions adapt to the viewport. Every cell is a clickable link to a random corridor.

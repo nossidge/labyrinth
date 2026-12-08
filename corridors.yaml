@@ -2464,3 +2464,10 @@ corridors:
     tags: [abstract, mobile, unicode]
     visual_description: >-
       A grid of square cells with dashed borders on a black background, each with a random mathematical operator (+, −, ×, ÷, =) in white monospace type. Hovering over a cell highlights the other cells in its row and column to solid borders, showing the sightline across the grid. The grid dimensions adapt to the viewport. Every cell is a clickable link to a random corridor.
+  - id: nested-frames
+    title: Nested Frames
+    created: 2026-12-08 13:20
+    links: dynamic
+    tags: [abstract, crt, mobile]
+    visual_description: >-
+      Nine square frames nested inside one another, each smaller than the one before it, on a black background. Every frame has a white border. Hovering over the central square inverts the whole page to a white background with black frames; move the cursor away and it reverts. Clicking the background or pressing a key also toggles the inversion. The innermost square links to a random corridor.

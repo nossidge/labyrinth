@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="box-in-the-box-in-the-box-in-the-box">
+  <title>▣</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+      --unit: calc(min(100vw, 100vh, 480px) / 9);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: monospace;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      transition: background-color 1.2s, color 1.2s;
+    }
+
+    .frame {
+      display: flex;
+      width: calc(var(--size) * var(--unit));
+      height: calc(var(--size) * var(--unit));
+      padding: 12px;
+      border: 2px solid var(--fg);
+      justify-content: center;
+      align-items: center;
+      transition: border-color 0.3s;
+    }
+
+    .frame:hover {
+      border-color: #ff0055;
+    }
+
+    #crt-scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+      background-size: 100% 2px;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="crt-scanlines"></div>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('nested-frames');
+
+    const main = document.getElementById('main');
+
+    const nestDepth = 9;
+    let inverted = false;
+
+    function init() {
+      let currentParent = main;
+
+      for (let i = 0; i < nestDepth; i++) {
+        const isCenter = (i === nestDepth - 1);
+        const frame = document.createElement(isCenter ? 'a' : 'div');
+        frame.className = 'frame';
+
+        frame.style.setProperty('--size', nestDepth - i);
+
+        if (isCenter) {
+          frame.setAttribute('href', LAB.pageRandomiser.nextOne());
+          frame.addEventListener('mouseenter', invertColours);
+          frame.addEventListener('mouseleave', invertColours);
+        }
+
+        currentParent.appendChild(frame);
+        currentParent = frame;
+      }
+    }
+
+    function invertColours() {
+      inverted = !inverted;
+      document.documentElement.style.setProperty('--bg', inverted ? '#ffffff' : '#000000');
+      document.documentElement.style.setProperty('--fg', inverted ? '#000000' : '#ffffff');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) invertColours();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, invertColours);
+    });
+
+    init();
+
+  </script>
+</body>
+
+</html>

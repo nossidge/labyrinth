@@ -2471,3 +2471,10 @@ corridors:
     tags: [abstract, crt, mobile]
     visual_description: >-
       Nine square frames nested inside one another, each smaller than the one before it, on a black background. Every frame has a white border. Hovering over the central square inverts the whole page to a white background with black frames; move the cursor away and it reverts. Clicking the background or pressing a key also toggles the inversion. The innermost square links to a random corridor.
+  - id: frog-swamp
+    title: Frog Swamp
+    created: 2026-12-09 16:28
+    links: dynamic
+    tags: [images, mobile, nature]
+    visual_description: >-
+      A bunch of dancing frog GIFs, mirrored left to right around the vertical centre, with each frog at a random size and depth. Hovering over a frog makes it grow slightly. Clicking the background or pressing any key re-randomises the frogs. Every frog is a clickable link to a random corridor.

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+Froggy gifs found via the always excellent gifcities.org:
+https://gifcities.org/search?q=frog&offset=0&page_size=200
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="🐸 🐸 🐸">
+  <title>🐸 🐸 🐸</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      background-image: url("6557V63TAQKHXNSEXHZAB3XV2ZGWQ2L4.gif");
+      background-position: center;
+      background-size: cover;
+      overflow: hidden;
+    }
+
+    main {
+      position: fixed;
+    }
+
+    .frog {
+      position: absolute;
+      display: block;
+      line-height: 0;
+      cursor: pointer;
+    }
+
+    .frog img {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .frog--mirror img {
+      transform: scaleX(-1);
+    }
+
+    .frog:hover img {
+      transform: scale(1.15);
+    }
+
+    .frog--mirror:hover img {
+      transform: scaleX(-1) scale(1.15);
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('frog-swamp');
+
+    const main = document.getElementById('main');
+
+    const GIFS = [
+      '4B5YLXAOEM6MIHSRZ3DWJS2VIPVTZTC4.gif',
+      'DF6OJBEC7PYD6X5QNWDJVYRLUP7HQY2K.gif',
+      'KTPXKT7D4LYRY4XEL3YQ5ME7JGCIOV7D.gif',
+      'LDQSKVK3SUGLQC7GRO4NQEKJUGHXYLRD.gif',
+      'NVDMUKF4UBQC5K6XEVLZFZR53TFLKXDV.gif',
+      'PGDZALMGIIGHRGQSKM5NJEUGXONLFKCO.gif',
+      'RPN2DCMQ3HRU7RKN6FL2NO4ICCORQS27.gif',
+      'SEDXNYHM2SBXUAWNMOQK7GP5366CTQSD.gif',
+    ];
+
+    // Each cell is this size.
+    // So the frogs are not packed together too closely.
+    const CELL_SIZE = 140;
+
+    let winW, winH, halfH;
+
+    function resize() {
+      winW = window.innerWidth;
+      winH = window.innerHeight;
+      halfH = winW / 2;
+      init();
+    }
+
+    function frogSpawn(src, left, top, width, mirrored, zIndex) {
+      const a = document.createElement('a');
+      a.href = LAB.pageRandomiser.nextOne();
+      a.className = 'frog' + (mirrored ? ' frog--mirror' : '');
+      a.style.left = left + 'px';
+      a.style.top = top + 'px';
+      a.style.width = width + 'px';
+      a.style.zIndex = zIndex;
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'frog';
+      img.draggable = false;
+      a.appendChild(img);
+      return a;
+    }
+
+    // Draw one frog for each cell in the left half.
+    // Then mirror across to the right.
+    function init() {
+      main.replaceChildren();
+      const cols = Math.max(1, Math.ceil(halfH / CELL_SIZE));
+      const rows = Math.max(1, Math.ceil(winH / CELL_SIZE));
+      for (let col = 0; col < cols; col++) {
+        for (let row = 0; row < rows; row++) {
+          const src = LAB.sample(GIFS);
+          const width = LAB.rand(80, 190);
+          const left = col * CELL_SIZE + LAB.rand(-width * 0.5, CELL_SIZE - width * 0.5);
+          const top = row * CELL_SIZE + LAB.rand(-50, CELL_SIZE + 20);
+          const zIndex = LAB.randInt(1, 1000);
+          const zOffset = LAB.chance(0.5) ? 1 : -1; // Top frog is sometimes left, sometimes right
+          main.appendChild(frogSpawn(src, left, top, width, false, zIndex + zOffset));
+          main.appendChild(frogSpawn(src, winW - left - width, top, width, true, zIndex - zOffset));
+        }
+      }
+    }
+
+    window.addEventListener('resize', resize);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    resize();
+
+  </script>
+</body>
+
+</html>

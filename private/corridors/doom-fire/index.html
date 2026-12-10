@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+This is Doom, a somewhat popular video game:
+https://en.wikipedia.org/wiki/Doom_(1993_video_game)
+
+And this is the fire effect from the PlayStation version:
+https://www.youtube.com/watch?v=_fXLZYvQ6EU&t=20s
+
+Guide to help with the code:
+https://pythonprogramming.altervista.org/how-to-make-doom-fire-with-pygame/
+
+Logo sourced from:
+https://www.reddit.com/r/Doom/comments/3hhgc6/pixelated_the_doom_logo_for_a_project_im_doing/cu7kz63/
+https://4.bp.blogspot.com/-ckq3YHfMMMU/TaJKwlcjqSI/AAAAAAAAA3s/hBy8Tidqf0U/s1600/Doom+Logo.png
+
+ImageMagick command to make the logo background transparent:
+$ convert orig.png -fuzz 10% -alpha set -fill none -draw "color 0,0 floodfill" logo.png
+
+The SVG hit-area was calculated using Potrace:
+$ convert logo.png -alpha extract -threshold 50% -negate mask.pbm
+$ potrace mask.pbm -s -o mask.svg
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Victor von">
+  <title>Hey, not too rough</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    #logo {
+      position: fixed;
+      display: block;
+      top: 40%;
+      left: 50%;
+      text-decoration: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* The image is visible but ignores pointer events */
+    #logo img {
+      display: block;
+      max-width: 100vw;
+      max-height: 80vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+      transition: filter 0.15s ease;
+    }
+
+    #logo svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+
+    #logo .hit-area {
+      pointer-events: fill;
+    }
+
+    #logo:has(.hit-area:hover) img {
+      filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 80, 0, 0.9));
+    }
+
+    #crt-scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+      background-size: 100% 2px, 3px 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="crt-scanlines"></div>
+  <canvas id="canvas"></canvas>
+
+  <a id="logo" href="../index.html">
+    <svg viewBox="0 0 700 450" preserveAspectRatio="xMidYMid meet"
+      xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,450) scale(0.1,-0.1)" fill="#000000" stroke="none">
+        <path class="hit-area" d="
+          M6470 4312 l-425 -2 -135 -106 -135 -106 -25 103 -26 104 -416 3
+          -415 2 -68 -54 -68 -54 -72 54 -72 54 -490 0 -490 0 -121 -96 c-67 -52 -122
+          -99 -122 -102 0 -4 -4 -13 -9 -21 -7 -10 -44 13 -161 103 l-152 116 -482 0
+          -481 -1 -127 -97 -126 -97 -4 -61 -3 -60 -203 158 -204 158 -663 0 c-367 0
+          -666 -4 -669 -9 -3 -5 30 -37 74 -71 l80 -63 0 -1740 0 -1741 -50 -88 c-27
+          -48 -50 -92 -50 -97 0 -10 282 -248 303 -257 12 -4 454 341 1403 1094 l211
+          168 303 -237 c167 -131 311 -239 320 -242 11 -3 122 78 316 230 164 129 311
+          246 325 260 16 14 29 20 33 15 15 -24 599 -477 614 -476 10 0 177 126 372 279
+          195 153 359 278 365 278 6 0 140 -102 299 -227 l288 -227 79 58 c44 32 87 63
+          97 70 16 11 20 -1 51 -152 19 -91 38 -165 43 -165 5 0 71 47 148 105 77 58
+          142 105 145 105 4 0 5 -106 4 -235 l-2 -236 324 -260 c178 -144 329 -263 336
+          -266 15 -6 263 184 263 202 0 7 -11 56 -25 107 l-25 93 0 1795 0 1795 75 63
+          c41 34 75 67 75 72 0 6 -1 9 -2 8 -2 -2 -194 -4 -428 -6z" />
+      </g>
+    </svg>
+    <img src="logo.png" alt="DOOM logo">
+  </a>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('doom-fire');
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const FIRE_PALETTE = [
+      [7, 7, 7], [31, 7, 7], [47, 15, 7], [71, 15, 7], [87, 23, 7],
+      [103, 31, 7], [119, 31, 7], [143, 39, 7], [159, 47, 7], [175, 63, 7],
+      [191, 71, 7], [199, 71, 7], [223, 79, 7], [223, 87, 7], [223, 87, 7],
+      [215, 95, 7], [215, 95, 7], [215, 103, 15], [207, 111, 15], [207, 119, 15],
+      [207, 127, 15], [207, 135, 23], [199, 135, 23], [199, 143, 23], [199, 151, 31],
+      [191, 159, 31], [191, 159, 31], [191, 167, 39], [191, 167, 39], [191, 175, 47],
+      [183, 175, 47], [183, 183, 47], [183, 183, 55], [207, 207, 111], [223, 223, 159],
+      [239, 239, 199], [255, 255, 255],
+    ];
+    const SKILL_LEVELS = {
+      1: "I'm too young to die",
+      2: "Hey, not too rough",
+      3: "Hurt me plenty",
+      4: "Ultra-Violence",
+      5: "Nightmare!",
+    }
+    const SCALE = 4;
+
+    let cols, rows, pixels, imageData;
+    let currentSkillLevel = 2;
+    let flamePainting = false;
+    let lastFlamePoint = null;
+    let flameRadius = 6;
+
+    function resize() {
+      cols = Math.ceil(window.innerWidth / SCALE);
+      rows = Math.ceil(window.innerHeight / SCALE);
+      canvas.width = cols;
+      canvas.height = rows;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+
+      pixels = new Uint8Array(cols * rows).fill(0);
+
+      // Add flames at the bottom row
+      for (let x = 0; x < cols; x++) {
+        pixels[(rows - 1) * cols + x] = FIRE_PALETTE.length - 1;
+      }
+      imageData = ctx.createImageData(cols, rows);
+    }
+
+    function spreadFire(src) {
+      // This is the only bit of randomisation in the code.
+      // I just think that's neat!
+      const decay = LAB.randInt(0, 3);
+      const dst = src - cols + 1 - decay;
+      if (dst < 0) return;
+      const value = pixels[src] - (decay & 1);
+      pixels[dst] = value < 0 ? 0 : value;
+    }
+
+    function tick() {
+      // Keep flaming while the button is held, even without movement
+      if (flamePainting && lastFlamePoint) flamePoint(lastFlamePoint.x, lastFlamePoint.y);
+
+      for (let x = 0; x < cols; x++) {
+        for (let y = 1; y < rows; y++) {
+          spreadFire(y * cols + x);
+        }
+      }
+
+      const data = imageData.data;
+      for (let i = 0; i < pixels.length; i++) {
+        const c = FIRE_PALETTE[pixels[i]];
+        const o = i * 4;
+        data[o] = c[0];
+        data[o + 1] = c[1];
+        data[o + 2] = c[2];
+        data[o + 3] = 255;
+      }
+      ctx.putImageData(imageData, 0, 0);
+      requestAnimationFrame(tick);
+    }
+
+    // Flame wherever the user clicks or drags
+    function flamePoint(cx, cy) {
+      for (let dy = -flameRadius; dy <= flameRadius; dy++) {
+        for (let dx = -flameRadius; dx <= flameRadius; dx++) {
+          const x = cx + dx, y = cy + dy;
+          if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
+          if (dx * dx + dy * dy > flameRadius * flameRadius) continue;
+          pixels[y * cols + x] = FIRE_PALETTE.length - 1;
+        }
+      }
+    }
+
+    // When you drag quickly, make flames at every point along the line
+    function flameLine(a, b) {
+      const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+      for (let i = 0; i <= steps; i++) {
+        flamePoint(
+          Math.round(a.x + (b.x - a.x) * i / steps),
+          Math.round(a.y + (b.y - a.y) * i / steps)
+        );
+      }
+    }
+
+    function flameAt(clientX, clientY) {
+      const point = {
+        x: Math.floor(clientX / SCALE),
+        y: Math.floor(clientY / SCALE),
+      };
+      if (lastFlamePoint) flameLine(lastFlamePoint, point);
+      else flamePoint(point.x, point.y);
+      lastFlamePoint = point;
+    }
+
+    function startFlaming() {
+      flamePainting = true;
+      lastFlamePoint = null;
+    }
+
+    function stopFlaming() {
+      flamePainting = false;
+      lastFlamePoint = null;
+    }
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      startFlaming();
+      flameAt(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (flamePainting) flameAt(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mouseup', stopFlaming);
+
+    document.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      startFlaming();
+      const t = e.touches[0];
+      flameAt(t.clientX, t.clientY);
+    }, { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!flamePainting) return;
+      const t = e.touches[0];
+      flameAt(t.clientX, t.clientY);
+    }, { passive: false });
+
+    document.addEventListener('touchend', stopFlaming);
+    document.addEventListener('touchcancel', stopFlaming);
+
+    window.addEventListener('blur', stopFlaming);
+
+    // Make the mouse flame radius and page title change on mouse scroll
+    function skillLevelFor(radius) {
+      if (radius <= 4) return 1;
+      if (radius <= 10) return 2;
+      if (radius <= 20) return 3;
+      if (radius <= 32) return 4;
+      return 5;
+    }
+
+    function updateSkillLevel() {
+      const level = skillLevelFor(flameRadius);
+      if (level !== currentSkillLevel) {
+        currentSkillLevel = level;
+        document.title = SKILL_LEVELS[level];
+      }
+    }
+
+    window.addEventListener('wheel', (e) => {
+      if (e.deltaY < 0) flameRadius += 2;
+      else if (e.deltaY > 0) flameRadius = Math.max(2, flameRadius - 2);
+      updateSkillLevel();
+    }, { passive: true });
+
+    window.addEventListener('resize', resize);
+
+    updateSkillLevel();
+    resize();
+    tick();
+
+  </script>
+</body>
+
+</html>

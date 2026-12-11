@@ -2485,3 +2485,10 @@ corridors:
     tags: [crt, mobile, pop]
     visual_description: >-
       A full-screen DOOM-style fire simulation rendered on a pixellated canvas. The flames flicker upward from a white-hot base along the bottom edge of the screen, each pixel cooling as it rises through a fire palette of reds, oranges, and white. Clicking or dragging anywhere adds extra flames to the screen. A pixelated DOOM logo hovers above the flames, glowing and brightening on hover. The logo is a single link to a random corridor.
+  - id: checkbox-exe
+    title: checkbox.exe
+    created: 2026-12-11 00:42
+    links: 485
+    tags: [mobile, tech]
+    visual_description: >-
+      A Windows 95-style dialog window titled checkbox.exe, with a blue title bar, fake minimize, maximize and close buttons, and an OK/Cancel pair below. Inside, a 30x16 grid of pixel-styled checkboxes on a white panel animates in continuous waves: the ticks and unticks ripple across the grid following a travelling sine pattern, cycling through five different wave patterns every few seconds. Every checkbox and button is a clickable link to a random corridor.

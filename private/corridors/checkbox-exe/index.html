@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+Parts of this are based on 98.css:
+Copyright (c) 2020 Jordan Scales <thatjdanisso.cool>
+https://github.com/jdan/98.css/blob/main/LICENSE
+
+Windows 95 application icon from:
+https://oldwindowsicons.tumblr.com/post/670565948319825920/windows-95-application
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="funk soul brother">
+  <title>checkbox.exe</title>
+  <style>
+    @font-face {
+      font-family: "Pixelated MS Sans Serif";
+      src: url("fonts/converted/ms_sans_serif.woff2") format("woff2");
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "Pixelated MS Sans Serif";
+      src: url("fonts/converted/ms_sans_serif_bold.woff2") format("woff2");
+      font-weight: bold;
+      font-style: normal;
+    }
+
+    :root {
+      --bg-colour: #007C7D;
+      --text-colour: #222222;
+      --surface: #c0c0c0;
+      --button-highlight: #ffffff;
+      --button-face: #dfdfdf;
+      --button-shadow: #808080;
+      --window-frame: #0a0a0a;
+      --dialog-blue: #000080;
+      --dialog-blue-light: #1084d0;
+      --element-spacing: 8px;
+      --grouped-element-spacing: 6px;
+
+      --border-raised-outer: inset -1px -1px var(--window-frame),
+        inset 1px 1px var(--button-highlight);
+      --border-raised-inner: inset -2px -2px var(--button-shadow),
+        inset 2px 2px var(--button-face);
+      --border-sunken-outer: inset -1px -1px var(--button-highlight),
+        inset 1px 1px var(--window-frame);
+      --border-sunken-inner: inset -2px -2px var(--button-face),
+        inset 2px 2px var(--button-shadow);
+
+      --border-window-outer: inset -1px -1px var(--window-frame),
+        inset 1px 1px var(--button-face);
+      --border-window-inner: inset -2px -2px var(--button-shadow),
+        inset 2px 2px var(--button-highlight);
+
+      --border-field: inset -1px -1px var(--button-highlight),
+        inset 1px 1px var(--button-shadow), inset -2px -2px var(--button-face),
+        inset 2px 2px var(--window-frame);
+
+      --cols: 30;
+      --rows: 16;
+    }
+
+    @media (orientation: portrait) {
+      :root {
+        --cols: 16;
+        --rows: 30;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      padding: 4px;
+      background-color: var(--bg-colour);
+      color: var(--text-colour);
+      font-family: "Pixelated MS Sans Serif", Arial;
+      font-size: 12px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      -webkit-font-smoothing: none;
+      user-select: none;
+    }
+
+    .window,
+    .title-bar,
+    a.button,
+    input {
+      font-size: 11px;
+    }
+
+    .window {
+      padding: 3px;
+      background: var(--surface);
+      box-shadow: var(--border-window-outer), var(--border-window-inner);
+    }
+
+    .title-bar {
+      display: flex;
+      padding: 3px 2px 3px 4px;
+      background: linear-gradient(90deg, var(--dialog-blue), var(--dialog-blue-light));
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title-bar-text {
+      margin-left: 4px;
+      margin-right: auto;
+      color: #ffffff;
+      font-weight: bold;
+      letter-spacing: 0;
+    }
+
+    .title-bar-controls {
+      display: flex;
+    }
+
+    a.button {
+      display: inline-block;
+      min-width: 75px;
+      min-height: 23px;
+      padding: 5px 0 0;
+      border: none;
+      color: transparent;
+      text-shadow: 0 0 var(--text-colour);
+      background: var(--surface);
+      box-shadow: var(--border-raised-outer), var(--border-raised-inner);
+      border-radius: 0;
+      text-decoration: none;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    a.button:active {
+      box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+      text-shadow: 1px 1px var(--text-colour);
+    }
+
+    a.button:focus {
+      outline: 1px dotted #000000;
+      outline-offset: -4px;
+    }
+
+    .title-bar-controls a.button {
+      display: block;
+      padding: 0;
+      min-width: 16px;
+      min-height: 14px;
+    }
+
+    .title-bar-controls a.button:active {
+      padding: 0;
+    }
+
+    .title-bar-controls a.button:focus {
+      outline: none;
+    }
+
+    .title-bar-controls a.button[aria-label="Minimize"] {
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='6' height='2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' d='M0 0h6v2H0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: bottom 3px left 4px;
+    }
+
+    .title-bar-controls a.button[aria-label="Maximize"] {
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='9' height='9' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9 0H0v9h9V0zM8 2H1v6h7V2z' fill='%23000'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: top 2px left 3px;
+    }
+
+    .title-bar-controls a.button[aria-label="Close"] {
+      margin-left: 2px;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0V0z' fill='%23000'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: top 3px left 4px;
+    }
+
+    .window-body {
+      margin: var(--element-spacing);
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), auto);
+      margin: 0 0 10px;
+      padding: 8px 4px 4px 8px;
+      background-color: #ffffff;
+      border: 2px solid;
+      border-color: #404040 #ffffff #ffffff #404040;
+      gap: 1px;
+    }
+
+    input[type="checkbox"] {
+      display: block;
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background-color: var(--button-highlight);
+      background-repeat: no-repeat;
+      background-position: 3px 3px;
+      box-shadow: var(--border-field);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    input[type="checkbox"]:focus {
+      outline: 1px dotted #000000;
+    }
+
+    input[type="checkbox"]:active {
+      background-color: var(--surface);
+    }
+
+    input[type="checkbox"]:checked {
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='7' height='7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M7 0H6v1H5v1H4v1H3v1H2V3H1V2H0v3h1v1h1v1h1V6h1V5h1V4h1V3h1V0z' fill='%23000'/%3E%3C/svg%3E");
+    }
+
+    input[type="checkbox"]:checked:active {
+      background-color: var(--surface);
+    }
+
+    a.portal {
+      display: block;
+    }
+
+    a.portal input[type="checkbox"] {
+      pointer-events: none;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .field-row>*+* {
+      margin-left: var(--grouped-element-spacing);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="window">
+    <div class="title-bar">
+      <img class="title-bar-icon" src="icon.png" width="12">
+      <div class="title-bar-text">
+        checkbox.exe
+      </div>
+      <div class="title-bar-controls">
+        <a href="../index.html" class="button" aria-label="Minimize"></a>
+        <a href="../index.html" class="button" aria-label="Maximize"></a>
+        <a href="../index.html" class="button" aria-label="Close"></a>
+      </div>
+    </div>
+    <div class="window-body">
+      <div id="grid"></div>
+      <p></p>
+      <div class="field-row">
+        <a href="../index.html" class="button">OK</a>
+        <a href="../index.html" class="button">Cancel</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('checkbox-exe');
+
+    const grid = document.getElementById('grid');
+    let cols, rows;
+
+    // Each pattern decides whether a checkbox at (x, y) is ticked at time t
+    // Format is inspired by https://tixy.land/
+    const PATTERNS = [
+      (x, y, t) => Math.sin(x * 7 + y * 2 + t * 2) > 0,
+      (x, y, t) => Math.sin((x + y) * 6 - t * 2.2) > 0,
+      (x, y, t) => Math.sin(Math.hypot(x - 0.5, y - 0.5) * 16 - t * 3) > 0,
+      (x, y, t) => Math.sin(x * 9 + Math.sin(t) * 4) * Math.cos(y * 7 - t * 1.5) > 0,
+      (x, y, t) => (Math.floor(x * 8 + t) + Math.floor(y * 5 + t)) % 2 === 0,
+    ];
+
+    let patternIndex = LAB.randIndex(PATTERNS);
+
+    const cells = [];
+
+    // Use CSS to set these values, as the orientation calculation will be automatic
+    function resize() {
+      const cssStyle = getComputedStyle(document.documentElement);
+      const newCols = parseInt(cssStyle.getPropertyValue('--cols'), 10);
+      const newRows = parseInt(cssStyle.getPropertyValue('--rows'), 10);
+      if (newCols !== cols || newRows !== rows) {
+        cols = newCols;
+        rows = newRows;
+        buildGrid();
+        updateGrid();
+      }
+    }
+
+    function buildGrid() {
+      grid.textContent = '';
+      cells.length = 0;
+      grid.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+
+          const anchor = document.createElement('a');
+          anchor.className = 'portal';
+          anchor.href = LAB.pageRandomiser.nextOne();
+          anchor.appendChild(input);
+          grid.appendChild(anchor);
+
+          cells.push({ input, x: x / cols, y: y / rows });
+        }
+      }
+    }
+
+    function updateGrid() {
+      const t = performance.now() / 1000;
+      const pattern = PATTERNS[patternIndex];
+      cells.forEach(cell => {
+        cell.input.checked = pattern(cell.x, cell.y, t);
+      });
+    }
+
+    function nextPattern() {
+      patternIndex = (patternIndex + 1) % PATTERNS.length;
+    }
+
+    window.addEventListener('resize', resize);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) nextPattern();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, nextPattern);
+    });
+
+    resize();
+
+    setInterval(updateGrid, 110);
+    setInterval(nextPattern, 9000);
+
+  </script>
+</body>
+
+</html>

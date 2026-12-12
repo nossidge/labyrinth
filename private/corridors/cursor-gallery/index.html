@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cursors! Foiled again!">
+  <title>CSS Cursor Gallery</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(11px, 1.3vw, 22px);
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    main {
+      display: grid;
+      height: 100vh;
+      width: 100vw;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+    }
+
+    .cell {
+      display: flex;
+      padding: 4px;
+      border: 1px solid #2a2d36;
+      color: #e8e9ed;
+      background: #1a1d24;
+      text-align: center;
+      text-decoration: none;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cell:hover {
+      background: #272b35;
+      color: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('cursor-gallery');
+
+    const main = document.getElementById('main');
+
+    const cursors = [
+      'auto', 'default', 'none', 'context-menu', 'help', 'pointer',
+      'progress', 'wait', 'cell', 'crosshair', 'text', 'vertical-text',
+      'alias', 'copy', 'move', 'no-drop', 'not-allowed', 'grab',
+      'grabbing', 'all-scroll', 'col-resize', 'row-resize', 'n-resize', 'e-resize',
+      's-resize', 'w-resize', 'ne-resize', 'nw-resize', 'se-resize', 'sw-resize',
+      'ew-resize', 'ns-resize', 'nesw-resize', 'nwse-resize', 'zoom-in', 'zoom-out',
+    ];
+
+    cursors.forEach(cursor => {
+      const cell = document.createElement('a');
+      cell.className = 'cell';
+      cell.href = LAB.pageRandomiser.nextOne();
+      cell.textContent = cursor;
+      cell.style.cursor = cursor;
+      main.appendChild(cell);
+    });
+
+  </script>
+</body>
+
+</html>

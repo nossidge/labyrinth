@@ -2492,3 +2492,10 @@ corridors:
     tags: [mobile, tech]
     visual_description: >-
       A Windows 95-style dialog window titled checkbox.exe, with a blue title bar, fake minimize, maximize and close buttons, and an OK/Cancel pair below. Inside, a 30x16 grid of pixel-styled checkboxes on a white panel animates in continuous waves: the ticks and unticks ripple across the grid following a travelling sine pattern, cycling through five different wave patterns every few seconds. Every checkbox and button is a clickable link to a random corridor.
+  - id: cursor-gallery
+    title: Cursor Gallery
+    created: 2026-12-12 15:11
+    links: 36
+    tags: [mobile, tech]
+    visual_description: >-
+      A 6x6 grid of cells on a dark background, each displaying a CSS cursor value name in pale monospace text. Hovering over a cell sets its cursor to the named value, letting the visitor preview each one. Cells brighten slightly on hover. Every cell is a clickable link to a random corridor.

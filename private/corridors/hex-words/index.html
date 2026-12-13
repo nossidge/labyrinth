@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+Previously:
+https://tilde.town/~nossidge/hex/
+
+Concept stolen with love:
+http://c0ffee.surge.sh/
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="aid cis defeat">
+  <title>bad bobcat dad</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      color: #111111;
+      text-align: center;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Courier New", ui-monospace, monospace;
+    }
+
+    body {
+      font-size: min(2.2rem, 4.5vw);
+    }
+
+    main {
+      display: grid;
+      height: 100vh;
+      height: 100dvh;
+      grid-auto-rows: 1fr;
+    }
+
+    main>a {
+      display: grid;
+      text-decoration: none;
+      place-items: center;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main">
+    <!-- JavaScript will populate this -->
+  </main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('hex-words');
+
+    const main = document.getElementById('main');
+
+    // http://www.javascripter.net/faq/hextorgb.htm
+    function cutHex(h) { return (h.charAt(0) == '#') ? h.substring(1, 7) : h; }
+    function getHex(hex) {
+      const h = cutHex(hex);
+      return (h.length == 3) ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
+    }
+    function hexToR(h) { return parseInt((getHex(h)).substring(0, 2), 16); }
+    function hexToG(h) { return parseInt((getHex(h)).substring(2, 4), 16); }
+    function hexToB(h) { return parseInt((getHex(h)).substring(4, 6), 16); }
+
+    // Figure out what colour to use for text.
+    // Light text on a dark background, dark on light.
+    // https://stackoverflow.com/a/1855903
+    function contrastColour(h) {
+      const r = hexToR(h), g = hexToG(h), b = hexToB(h);
+      const a = 1 - (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return (a < 0.5) ? '#333333' : '#ffffff';
+    }
+
+    // Grammars are in tracery.js form, since that's what was used originally.
+    // But we don't need the fanciness of the full library for this basic use.
+    const traceryInput = {
+      '?': ['beside', 'tatoos', 'tictoc', 'its'],
+      'JJ': ['acetic', 'acidic', 'basest', 'beaded', 'biased', 'biotic', 'deific', 'dissed', 'dotted', 'edited', 'fatted', 'fitted', 'foetid', 'footed', 'iciest', 'oddest', 'safest', 'seated', 'sedate', 'seeded', 'sooted', 'stated', 'static', 'tactic', 'tested', 'ace', 'bad', 'cis', 'fat', 'fit', 'sad', 'set'],
+      'NN': ['abbess', 'acacia', 'access', 'accost', 'addict', 'affect', 'assist', 'basset', 'bobcat', 'bodice', 'booboo', 'caddie', 'cicada', 'coffee', 'cootie', 'dacite', 'decade', 'deceit', 'defeat', 'defect', 'diacid', 'doodad', 'effect', 'estate', 'facade', 'fascia', 'fiasco', 'fiesta', 'iodide', 'oboist', 'office', 'offset', 'otitis', 'sadist', 'seabed', 'sestet', 'settee', 'siesta', 'soffit', 'softie', 'stasis', 'static', 'tactic', 'tattoo', 'tictac', 'tidbit', 'toffee', 'ace', 'act', 'ado', 'aid', 'bat', 'bed', 'bet', 'bid', 'bit', 'boa', 'cab', 'cad', 'cat', 'cob', 'cod', 'cot', 'dab', 'dad', 'die', 'doe', 'dot', 'fad', 'fat', 'fib', 'fit', 'foe', 'ice', 'oaf', 'oat', 'ode', 'sac', 'sea', 'set', 'sob', 'sod', 'sot', 'tab', 'tea', 'tic', 'tie', 'toe'],
+      'NNS': ['abbots', 'abodes', 'adobes', 'assets', 'attics', 'babies', 'basics', 'basses', 'beasts', 'biases', 'bidets', 'biotas', 'bodies', 'boffos', 'booses', 'boosts', 'bosses', 'cacaos', 'cadets', 'castes', 'cities', 'coasts', 'cocoas', 'daises', 'debits', 'deists', 'diodes', 'discos', 'disses', 'dittos', 'eddies', 'edicts', 'facets', 'faeces', 'feasts', 'ibises', 'idiots', 'octets', 'scoffs', 'scoots', 'staffs', 'states', 'steeds', 'stiffs', 'stoics', 'taboos', 'tastes', 'teases', 'testes', 'tibiae', 'tibias', 'toasts', 'tosses', 'abs', 'ads', 'ais', 'dos', 'efs', 'ids', 'ifs'],
+      'VBD': ['abased', 'abated', 'abided', 'aboded', 'babied', 'baited', 'basted', 'batted', 'beaded', 'bedded', 'beefed', 'bested', 'biased', 'boated', 'bobbed', 'bodied', 'boobed', 'booted', 'bossed', 'cabbed', 'casted', 'ceased', 'coated', 'cobbed', 'dabbed', 'deeded', 'defied', 'deiced', 'dibbed', 'dieted', 'dissed', 'dotted', 'eddied', 'edited', 'fasted', 'fibbed', 'fitted', 'fobbed', 'footed', 'sassed', 'seated', 'seeded', 'sifted', 'sobbed', 'sodded', 'sooted', 'stated', 'tabbed', 'tasted', 'teased', 'tested', 'tidied', 'tooted', 'tossed', 'ate', 'fed', 'sat'],
+      'VBI': ['accede', 'affect', 'assist', 'attest', 'coedit', 'debate', 'decide', 'defect', 'desist', 'offset', 'secede', 'act', 'aid', 'bat', 'bed', 'bet', 'bid', 'dab', 'die', 'dot', 'eat', 'fib', 'fit', 'ice', 'set', 'sit', 'sob', 'tie', 'toe'],
+      'VBT': ['accost', 'addict', 'affect', 'assess', 'assist', 'attest', 'betide', 'bisect', 'debase', 'decide', 'decoct', 'decode', 'deface', 'defeat', 'deseed', 'detect', 'detest', 'efface', 'effect', 'iodise', 'obsess', 'offset', 'sedate', 'tattoo', 'ace', 'act', 'aid', 'bat', 'bed', 'bet', 'bid', 'bit', 'dab', 'die', 'dot', 'eat', 'fat', 'fit', 'ice', 'set', 'sit', 'sob', 'sod', 'tab', 'tie', 'toe'],
+      'VBZ': ['abases', 'abates', 'abides', 'babies', 'bastes', 'befits', 'besets', 'besots', 'biases', 'boasts', 'boosts', 'bosses', 'ceases', 'coasts', 'cosies', 'debits', 'defats', 'defies', 'deices', 'disses', 'eddies', 'feasts', 'sasses', 'scoffs', 'scoots', 'staffs', 'states', 'stiffs', 'tastes', 'teases', 'tidies', 'toasts', 'tosses'],
+      'origin': [
+        '#JJ# #NN#',
+        '#VBI# #JJ# #NN#',
+        '#JJ# #JJ# #NN# #VBZ# #JJ# #NNS#',
+        '#JJ# #JJ# #NNS# #VBI# #JJ# #NNS#',
+        '#JJ# #NNS# #VBT# #JJ# #NNS#',
+        '#JJ# #NN# #VBZ# #JJ# #NNS#',
+        '#JJ# #NN# #VBD# #JJ# #NNS#',
+        '#JJ# #NNS# #VBT# #NNS#',
+        '#JJ# #NNS# #VBT# #JJ# #NNS#',
+        '#NN# #VBZ# #JJ# #NNS#',
+        '#NN# #VBD# #JJ# #NNS#',
+      ]
+    };
+
+    // Build a CyclicRandomiser for each key so words cycle without repeating.
+    const traceryGrammars = Object.fromEntries(
+      Object.entries(traceryInput).map(([key, arr]) => [key, new LAB.CyclicRandomiser(arr)])
+    );
+
+    // Pick a random origin pattern, then fill each #TAG# with the next word.
+    function makeSentence(grammars) {
+      const pattern = grammars.origin.nextOne();
+      return pattern
+        .split(' ')
+        .map(token =>
+          token.startsWith('#') && token.endsWith('#')
+            ? grammars[token.slice(1, -1)].nextOne()
+            : token
+        )
+        .join(' ');
+    }
+
+    // Create a new trace and output to the HTML.
+    function init() {
+
+      // Create a trace from the grammar.
+      const flatTrace = makeSentence(traceryGrammars);
+
+      // Split to words, and convert each to its hex colour.
+      const cells = flatTrace.split(' ').map(function (x) {
+        const word = x.toUpperCase();
+        const hex = '#' + x.toLowerCase()
+          .replace(/i/g, '1').replace(/o/g, '0')
+          .replace(/s/g, '5').replace(/t/g, '7');
+        return {
+          word: word,
+          hex: hex,
+          textHex: contrastColour(hex),
+        };
+      });
+
+      // Layout: 6 words in 3 columns, even lengths in 2 rows, otherwise a single row.
+      const count = cells.length;
+      let cols;
+      if (count % 3 == 0) {
+        cols = 3;
+      } else if (count % 2 == 0) {
+        cols = count / 2;
+      } else {
+        cols = count;
+      }
+      main.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+
+      // Build a grid cell per word; hovering swaps the word for its hex.
+      main.innerHTML = cells.map(function (c) {
+        return `<a
+          href=${LAB.pageRandomiser.nextOne()}
+          style="background-color:${c.hex}; color:${c.textHex};"
+          onmouseover="this.innerHTML = '${c.hex}';"
+          onmouseout="this.innerHTML = '${c.word}';">
+            ${c.word}
+          </a>`;
+      }).join('');
+    }
+
+    // New output on keydown press.
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    init();
+
+  </script>
+</body>
+
+</html>

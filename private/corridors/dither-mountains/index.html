@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+https://en.wikipedia.org/wiki/Ordered_dithering
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="'Cause I dither, I just break up, when I'm near you...">
+  <title>undecided hills</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    #sun {
+      position: fixed;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="canvas"></canvas>
+  <a id="sun" href="../index.html"></a>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('dither-mountains');
+
+    const sun = document.getElementById('sun');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const ZOOM = 4;
+
+    let scene = null;
+    let winW, winH;
+
+    const bayer4x4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ].map(row => row.map(v => (v + 0.5) / 16));
+
+    const palettes = [
+      {
+        sky: { dark: [40, 30, 60], light: [232, 184, 124] },
+        mountain: { dark: [30, 30, 50], light: [120, 100, 130] },
+        shore: { dark: [80, 60, 50], light: [220, 180, 130] },
+        sea: { dark: [10, 30, 50], light: [80, 140, 160] },
+        sun: { core: [255, 220, 130], glow: [220, 100, 80] },
+      },
+      {
+        sky: { dark: [90, 130, 180], light: [190, 215, 240] },
+        mountain: { dark: [35, 55, 45], light: [95, 125, 100] },
+        shore: { dark: [65, 75, 55], light: [155, 165, 130] },
+        sea: { dark: [15, 45, 65], light: [60, 115, 145] },
+        sun: { core: [255, 250, 225], glow: [255, 215, 140] },
+      },
+      {
+        sky: { dark: [6, 8, 20], light: [28, 34, 62] },
+        mountain: { dark: [14, 14, 28], light: [45, 45, 75] },
+        shore: { dark: [18, 18, 32], light: [55, 55, 85] },
+        sea: { dark: [7, 11, 22], light: [28, 42, 66] },
+        sun: { core: [215, 225, 250], glow: [105, 125, 165] },
+      },
+      {
+        sky: { dark: [48, 32, 55], light: [235, 150, 125] },
+        mountain: { dark: [33, 23, 43], light: [105, 75, 95] },
+        shore: { dark: [68, 48, 52], light: [195, 145, 130] },
+        sea: { dark: [14, 24, 42], light: [65, 85, 120] },
+        sun: { core: [255, 210, 135], glow: [228, 118, 85] },
+      },
+    ];
+    const palettesRandomiser = new LAB.CyclicRandomiser(palettes);
+
+    function resize() {
+      winW = Math.floor(window.innerWidth / ZOOM);
+      winH = Math.floor(window.innerHeight / ZOOM);
+      canvas.width = winW;
+      canvas.height = winH;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      positionSun();
+      render();
+    }
+
+    function sunGeometry() {
+      return {
+        cx: Math.floor(winW * 0.7),
+        cy: Math.floor(winH * 0.32),
+        r: Math.floor(winH * 0.12),
+      };
+    }
+
+    function positionSun() {
+      const { cx, cy, r } = sunGeometry();
+      const size = 2 * r * ZOOM;
+      sun.style.left = (cx - r) * ZOOM + 'px';
+      sun.style.top = (cy - r) * ZOOM + 'px';
+      sun.style.width = size + 'px';
+      sun.style.height = size + 'px';
+    }
+
+    function init() {
+      const palette = palettesRandomiser.nextOne();
+      sun.href = LAB.pageRandomiser.nextOne();
+
+      const waves = [];
+      let ampSum = 0;
+      for (let i = 0; i < LAB.randInt(3, 5); i++) {
+        const amp = LAB.rand(0.4, 1.2);
+        ampSum += amp;
+        waves.push({
+          amp: amp,
+          freq: LAB.rand(0.008, 0.35),
+          phase: LAB.rand(0, Math.PI * 2),
+        });
+      }
+
+      scene = { palette, waves, ampSum };
+      render();
+    }
+
+    function render() {
+      if (!scene) return;
+      const { palette, waves, ampSum } = scene;
+      const profile = [];
+      for (let x = 0; x < winW; x++) {
+        let v = 0;
+        for (const w of waves) v += Math.sin(x * w.freq + w.phase) * w.amp;
+        profile.push(v / ampSum);
+      }
+      const img = ctx.createImageData(winW, winH);
+      const horizonY = Math.floor(winH * 0.55);
+      const shoreY = Math.floor(winH * 0.65);
+
+      const { cx: sunCx, cy: sunCy, r: sunR } = sunGeometry();
+
+      for (let y = 0; y < winH; y++) {
+        for (let x = 0; x < winW; x++) {
+          let band, t;
+          const mountainHeight = horizonY - 30 + profile[x] * 25;
+          if (y < mountainHeight) {
+            band = palette.sky;
+            t = y / mountainHeight;
+          } else if (y < horizonY) {
+            band = palette.mountain;
+            t = (y - mountainHeight) / (horizonY - mountainHeight);
+          } else if (y < shoreY) {
+            band = palette.shore;
+            t = (y - horizonY) / (shoreY - horizonY);
+          } else {
+            band = palette.sea;
+            t = (y - shoreY) / (winH - shoreY);
+          }
+
+          const threshold = bayer4x4[y % 4][x % 4];
+          let colour = (t > threshold) ? band.light : band.dark;
+
+          if (band === palette.sky) {
+            const dx = x - sunCx, dy = y - sunCy;
+            if (dx * dx + dy * dy <= sunR * sunR) {
+              const d = Math.sqrt(dx * dx + dy * dy) / sunR;
+              colour = (1 - d) > threshold ? palette.sun.core : palette.sun.glow;
+            }
+          }
+
+          const idx = (y * winW + x) * 4;
+          img.data[idx] = colour[0];
+          img.data[idx + 1] = colour[1];
+          img.data[idx + 2] = colour[2];
+          img.data[idx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+    }
+
+    window.addEventListener('resize', resize);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    resize();
+    init();
+
+  </script>
+</body>
+
+</html>

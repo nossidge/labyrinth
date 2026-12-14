@@ -2506,3 +2506,10 @@ corridors:
     tags: [mobile, text]
     visual_description: >-
       A short sentence of two to seven words generated from a wordlist grammar is displayed as a row of full-height coloured cells, each word painted in its own colour. Every word is built only from hex letters, so it doubles as its own hex colour code (with i, o, s and t standing in for 1, 0, 5 and 7). Hovering over a word swaps it for its hex code, and each word is a clickable link to a random corridor. Pressing any key generates a fresh sentence.
+  - id: dither-mountains
+    title: Dither Mountains
+    created: 2026-12-14 16:14
+    links: 1
+    tags: [mobile, nature]
+    visual_description: >-
+      A multi-colour, dithered landscape on HTML canvas. A view of a mountain lake, shore, and hills in the background, with a bright sun in the sky. Clicking the background or pressing a key regenerates the mountains with new random hill shapes. The sun is a clickable link to a random corridor.

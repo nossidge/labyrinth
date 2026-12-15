@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+https://en.wikipedia.org/wiki/Ordered_dithering
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="No one sings like you anymore">
+  <title>wash away the rain</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    #sun {
+      position: fixed;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="canvas"></canvas>
+  <a id="sun" href="../index.html"></a>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('dither-dunes');
+
+    const sun = document.getElementById('sun');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const ZOOM = 4;
+
+    let centreW, centreH;
+    let seed1, seed2, seed3;
+
+    const bayer4x4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ].map(row => row.map(v => (v + 0.5) / 16));
+
+    function resize() {
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      centreW = Math.floor(winW / ZOOM);
+      centreH = Math.floor(winH / ZOOM);
+      canvas.width = centreW;
+      canvas.height = centreH;
+      canvas.style.width = winW + 'px';
+      canvas.style.height = winH + 'px';
+      positionSun();
+      render();
+    }
+
+    function sunGeometry() {
+      return {
+        cx: Math.floor(centreW * 0.7),
+        cy: Math.floor(centreH * 0.32),
+        r: Math.floor(centreH * 0.12),
+      };
+    }
+
+    function positionSun() {
+      const { cx, cy, r } = sunGeometry();
+      const size = 2 * r * ZOOM;
+      sun.style.left = (cx - r) * ZOOM + 'px';
+      sun.style.top = (cy - r) * ZOOM + 'px';
+      sun.style.width = size + 'px';
+      sun.style.height = size + 'px';
+    }
+
+    function hill(x, amplitude, period, phase) {
+      return Math.sin(x / period + phase) * amplitude;
+    }
+
+    function render() {
+      const colourFore = [26, 26, 26];
+      const colourBack = [214, 207, 182];
+      const img = ctx.createImageData(centreW, centreH);
+      const horizon = centreH * 0.55;
+
+      const h1 = (x) => horizon - 30 - hill(x, 18, 80, seed2) - hill(x, 8, 25, seed3);
+      const h2 = (x) => horizon - 8 - hill(x, 24, 110, seed2 + 1.2) - hill(x, 6, 18, seed3 + 0.7);
+      const h3f = (x) => horizon + 14 - hill(x, 30, 140, seed2 + 2.1);
+      const { cx: sunCx, cy: sunCy, r: sunR } = sunGeometry();
+
+      for (let y = 0; y < centreH; y++) {
+        for (let x = 0; x < centreW; x++) {
+          let val;
+          if (y < h1(x)) {
+            val = (y / horizon); // Sky behind sun
+            const dx = x - sunCx, dy = y - sunCy; // Sun
+            if (dx * dx + dy * dy <= sunR * sunR) {
+              val = 1;
+            }
+          } else if (y < h2(x)) {
+            val = 0.55;
+          } else if (y < h3f(x)) {
+            val = 0.78;
+          } else {
+            val = 0.95;
+          }
+          const t = bayer4x4[y % 4][x % 4];
+          const isFore = val > t;
+          const colour = isFore ? colourFore : colourBack;
+          const idx = (y * centreW + x) * 4;
+          img.data[idx] = colour[0];
+          img.data[idx + 1] = colour[1];
+          img.data[idx + 2] = colour[2];
+          img.data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function init() {
+      sun.href = LAB.pageRandomiser.nextOne();
+      seed1 = LAB.rand(0, 1000);
+      seed2 = LAB.rand(0, 1000);
+      seed3 = LAB.rand(0, 1000);
+      render();
+    }
+
+    window.addEventListener('resize', resize);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) init();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, init);
+    });
+
+    resize();
+    init();
+
+  </script>
+</body>
+
+</html>

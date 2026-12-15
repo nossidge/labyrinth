@@ -2513,3 +2513,10 @@ corridors:
     tags: [mobile, nature]
     visual_description: >-
       A multi-colour, dithered landscape on HTML canvas. A view of a mountain lake, shore, and hills in the background, with a bright sun in the sky. Clicking the background or pressing a key regenerates the mountains with new random hill shapes. The sun is a clickable link to a random corridor.
+  - id: dither-dunes
+    title: Dither Dunes
+    created: 2026-12-15 17:21
+    links: 1
+    tags: [mobile, nature]
+    visual_description: >-
+      A two-colour, dithered landscape on HTML canvas. A view of desert dunes, with a solid black sun in the sky. Clicking the background or pressing a key regenerates the dunes with new random hill shapes. The sun is a clickable link to a random corridor.

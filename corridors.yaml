@@ -2520,3 +2520,10 @@ corridors:
     tags: [mobile, nature]
     visual_description: >-
       A two-colour, dithered landscape on HTML canvas. A view of desert dunes, with a solid black sun in the sky. Clicking the background or pressing a key regenerates the dunes with new random hill shapes. The sun is a clickable link to a random corridor.
+  - id: unicode-dither
+    title: Unicode Dither
+    created: 2026-12-16 18:40
+    links: 1
+    tags: [abstract, mobile, unicode]
+    visual_description: >-
+      A grid of cells on a black background, each with a white unicode block character ░, ▒, ▓, █ or a blank space. Each cell's shade is driven by two overlapping travelling sine waves, so the dithering brightness moves slowly across the screen. The grid dimensions adapt to the viewport. The scroll wheel speeds the animation up or back down. The entire grid is a single clickable link to a random corridor.

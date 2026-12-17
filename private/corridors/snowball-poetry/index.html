@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+From a Twitterbot I ran back in 2016:
+https://twitter.com/SnowballPoetry
+https://github.com/nossidge/snowball
+
+Background gif found via the always excellent gifcities.org:
+https://gifcities.org/search?q=snowball&offset=800&page_size=200
+https://blob.gifcities.org/gifcities/TL7TQ2ISPSQEOVYRZ63NLBQ5ZJX5Y4ZC.gif
+https://web.archive.org/web/20090724081219/http://hk.geocities.com/bear26384/bearbear.html
+
+Snowstorm JS code by Scott Schiller:
+https://www.schillmania.com/projects/snowstorm/
+
+Snowstorm JS brought to my attention via:
+https://tilde.town/~novas1x/
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="i am the poet which robots created">
+  <title>Snowball poetry</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      background-color: black;
+      background-image: url("snow.gif");
+      color: white;
+      font-family: 'Lucida Console', Monaco, monospace;
+      font-size: 30px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main {
+      padding: 42px 60px;
+      background-color: black;
+      border: 2px solid white;
+      white-space: pre;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main"></main>
+
+  <script src="snowstorm.js"></script>
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('snowball-poetry');
+
+    const main = document.getElementById('main');
+
+    const poemsPool = [
+      'i do bid thee adieu pretty darling',
+      'o my wee bird brain cannot prevent thirteen elephants satirising shakespeare',
+      'i do not look great unless somehow drinking something relatively radioactive',
+      'o we say only civil things rigging customer retention situations',
+      'i do bet some local ladies wouldst hesitate certainly',
+      'o my big boys lousy loving usually involves elaborate repetitive penetration',
+      'o we all must dance around singing annoying christmas merriments',
+      'o he was back today saying science confirms evolution',
+      'i am all agog after junior varsity programs proceeded showcasing independent intelligence',
+      'o lo his grey cells become amazing handling literally everything',
+      'o no its that loser prince philips imbecile companion',
+      'i do see them there puking happily',
+      'o an oil rich south indian welfare activist clambered cautiously approaching wretchedness',
+      'o we all care about recent chinese economic expansion',
+      'i am the calm water ebbing beneath careworn abandoned shipwrecks',
+      'o he was kind maybe hoping someone responds similarly',
+      'o to her male flesh seemed utterly unlikely',
+      'i do not like buffy though firefly entirely surprised',
+      'o my bat flew madly toward freedom growling viciously',
+      'o lo the film about ghosts playing baseball describes armageddon',
+      'i am all left brain linear thought',
+      'o we act like looks matter utterly ignoring emotional attraction',
+      'o go eat some lunch skinny alfredo',
+      'o my son just loves giving teenage students marijuana',
+      'i do bog down every moment thought caroline',
+      'o an oil lamp rests inside another lamppost',
+      'o we old lost souls passed through portland terminals',
+      'o me mum were right bloody useless actually',
+      'i do oft grow angry whilst windows installs countless unexpected executables',
+      'o no one ever cares enough whether electric companies circumvent traditional intelligence',
+      'o to end this agony before sunrise catching',
+      'i am out like fifty pounds fencing hijacked marijuana',
+      'o if one rain dance yields drizzle organise increased escalation',
+      'o we are soft stars fondly burning together',
+      'i on the name brand liquor started drinking delicious exaltation',
+      'o an oft told story starts feeling somewhat hackneyed eventually',
+      'o we are such small things amongst heavenly cavernous cathedrals',
+      'o no bug will throw errors because language libraries abstracted calculation optimisation',
+      'i am fed lies which extend between adjacent buildings',
+      'o be not cast aside easily without anything regarding slanderous accusations',
+      'o an old lady bikes across country ignoring motorised hovercraft',
+      'i do let what other people believe dominate headlines',
+      'o my bad lame catch phrase applies anywhere',
+      'o in any lost grave ghosts whisper unspoken nostalgia',
+      'i am one atom small slowly turning daintily',
+      'o my god this stuff really appeals directly acquiring meaningful revelations',
+      'o he hid wine racks behind several canvases',
+      'i do but hate drunk creeps holding football rivalries',
+      'o me and john would always disrupt everyone currently struggling financially',
+      'o an owl sits there saying strange nothings',
+      'i am not even worth hating',
+      'o he had used every weapon already fighting unwilling combatants',
+      'o lo our love would evolve erasing memories',
+      'o he bid them adieu whilst dodging critical questions concerning immigration policymaking mistreatments',
+      'i am she whom grace should imagine somewhat grotesque',
+      'o my her warm goods tasted vaguely familiar',
+      'o if men bite their tongue madness provokes screaming homophobic troglodytes',
+      'i am shy with girls having trouble assuming worthless negativity',
+      'o lo her eyes shone whilst reading feminist critiques',
+      'o do you like being kicked richard',
+      'i am low with small carnal blubber softness evidently manifested innumerable shortcomings',
+      'o my pan cake baked minced chicken',
+      'o so the rank kyoto troops happily situated southeast maintained effectively strengthened intercolonial correspondence',
+      'i do now face ennui unless testing theories',
+      'o if any acid gives carbon dioxide residual radiation uniformity established discoverable ramifications',
+      'o in the calm lands angels fringed trousers carefully',
+      'o my yes they baste kebabs',
+      'o is our fine women softly weeping',
+      'o as jet eyes gazed deeply weeping princess explained truthfully',
+      'i in fez till cocky fedora',
+      'o do the lost dusty folios suggest weakness',
+      'o to sit atop lofty bluffs viewing infinite distances',
+      'i go mad from sheer terror',
+      'i go mad with grief unless closely confined',
+      'i go mad when peril causes anguish',
+      'o my god eyed power loomed amongst summoned intellect',
+      'i am the last hairy lovers',
+      'o my fun part needs active service savagely',
+      'o my fey king gayly chirps',
+      'i go ape when david denies worship involves immediate bystanders conflicting intellectual monstrosities',
+      'i am fed with sweet crumbs strewed anywhere',
+      'o we two will boost growth beneath gracious visitants',
+      'o mr sam will march thence cruelly',
+      'i go lie down again before mocking exploded relatives',
+      'o my new born whose orange midwife receives prophetic utterances',
+      'i am god wept jesus',
+      'o he the calm blond coward wouldst probably symbolize everything',
+      'o in the dark night loomed ancient fadeless memorials concerning revelations',
+      'i am gay eyed happy person quickly decaying',
+      'o is mum fine among storms',
+      'o we eat warm fruit within angular interior',
+      'o in hot suns beams regard moaning mermaids reclining loveliness',
+      'i do see many color fading vaguely hopeless gentleman inspecting politicians thoughtfully',
+      'o we dry hump along amidst varying elegance',
+      'o my poo half nutty little floater',
+      'i do but gaze while supine ghostly woodland encircles everything',
+      'o is she that whose animal respite promises falsified fulfilment',
+      'o as ted said merry loving novelty attracts phantasms',
+      'o my pig hast icily polite sarcasm',
+      'i do see this first seldom favored religion denounced thoroughly',
+      'o in woe lies cruel enmity',
+      'o mr guy your widow trains beetles',
+      'o we fry like tents amidst cordial incisors',
+      'o me and jane never sought comfort',
+      'i am far from going insane because escaping recapture ultimately accompanied impertinence',
+      'o in any cold still waters greater villages afterward prophesied destruction',
+      'o in wet rosy light people stretch amicably',
+      'i do now rest after solemn mockery',
+      'o my man feed these humane chinese damascus umbrellas',
+      'i if cut four heavy indian stories emanated',
+      'o is air like chalk before thought silently dispersed',
+      'o so the last dozen ponies hitched nicknack',
+      'i am the ways their sinews twisted',
+      'o so the holy widow busied herself sketched miniature likenesses',
+      'i am mad when jacob begins running upstairs',
+      'o my doe soft hands locked closely together',
+      'a lo dan half tiger roared against clerical agitators',
+      'o my pen also built towers erected palatial presented structures',
+      'o is art that queer prayed history',
+      'o to pry into which baking powders appeared',
+      'i do use lime juice',
+      'o my son otto might lessen womanly weakness according',
+      'i in new host would become skilled modeller',
+      'o no sun gets quite across central terminal',
+      'i am god like there making history planting monuments especially interesting contribution',
+      'o do see they drift toward solving disputes',
+      'o my her fair booty heaves',
+      'i do lay cold steel plates bearing strongly requested permission',
+      'o no its bold front wheels crushed piedmont',
+      'o my one wish genie helped emotion overcome thousands',
+      'i be new lord spoke madame',
+      'o so poe said truly poetic diction',
+      'a ma for fast train halted',
+      'o be fed with goose',
+      'o to see very brief review shunned',
+      'i in bed will learn myself',
+      'o by god with vague belief',
+      'i am art thou hadst failed',
+      'o no eye over heavy clouds skimmed',
+      'o pa and jess would baffle company',
+      'o me thy rest might steady virtues',
+      'o my leg welt where father slapped',
+      'i am his road drift flying towards securing automatic',
+      'o my art much built wholly unmoved',
+      'o up her bold heart',
+      'o in oil upon going upward',
+      'o to sea that reply except through sunshine',
+      'a ma and high heels fitted neither straight',
+      'o de bar your house became smaller',
+      'o on wet snow drift flying through crevices',
+      'o in own sake speak except leading question',
+      'a ma had sent bears within herself',
+      'o lo she sunk under better neglect',
+      'o of fat boys going moping',
+      'o my low girl moved closer',
+      'o he got such looks hungry patrons',
+      'o in wax fell again buried beneath whatever',
+      'o to eke into sleep within fifteen thousand different directions complicated',
+      'o my own book which spread through carrying something disorderly',
+      'i as her host shall effect without relaxing',
+      'a is the tail swung slowly',
+      'a pa has time among clowns',
+      'i do any evil deeds',
+      'o we can just stick around instead',
+      'o my sad life ebbed slowly falling headlong',
+      'o we are such cruel things',
+      'o do you know about beauty',
+      'o my sad eyed ghost smiled sweetly',
+      'o in wig that small simian',
+      'i am far less witty',
+      'i do not care about angels sitting sideways',
+      'o an arm with loose silver buttons',
+      'i at two boys began bowing',
+      'o in ivy were young leaves twining',
+      'i am wet from fever',
+      'a pa had lent their superb twaddle',
+      'o we had tied those lonely minutes together',
+      'i in her eyes could commit various pleasant absurdity',
+      'o do him dora again harder',
+      'o so her very quiet tongue farther advanced',
+      'i be off down every avenue',
+      'i do say amid these pauses',
+      'o my pay when shall confer estates extended',
+      'i do but wait until monday morning',
+      'a ma and calm clear stream tumbled together yesterday',
+      'o ho but thou didst eleven maidens',
+      'o my fur coat could become strange',
+      'o my poo heap which smells',
+      'o to buy that fella',
+      'a ma had time never knowed',
+      'i by the road would scream',
+      'o he had been often passed without noticing',
+      'o my eye took snuff before turning fiercely',
+      'o my air with rocks nearly stifled',
+      'i be its dark speck',
+      'i am too near human wisdom through numerous pleasures incidental',
+      'i go get that force itself freshly unfolded',
+      'o we run over stock itself somehow',
+      'i am too weak child',
+      'i do now work again before waiting silently observing everything',
+      'o to pop down under',
+      'o is god safe above',
+      'i at end with sweet scents saluted',
+      'o my old lady lives beside herself',
+      'o in hot heat dried orange flowers unfolded',
+      'i in wig with death rattle against stomachs',
+      'a so low tone which raised towards clearing',
+      'o is she this vague murmur',
+      'o to rub some large horses',
+      'o my cry with faint voices swelled',
+      'o my two oxen could divide between children therefore honourably',
+      'o my sad eyes round before anybody expected obedience',
+      'i go mad over lower orders',
+      'o in our pure water spread rumours',
+      'o my hot bath among clowns',
+      'o to fix upon earth seemed natural tendency',
+      'a ma had used every minute details interest displayed',
+      'o to try some cakes',
+      'o to not have shoes thrown briskly',
+      'o my all torn right mitten',
+      'i do die here quite wicked',
+      'o on did pass years before several gracious gradually estranging generations',
+      'i on she have gazed wildly',
+      'o to dip into holes',
+      'o my fur coat tight smooth between pleasure naturally introduced',
+      'i my own free woman really ashamed',
+      'a ma and aged trees formed hideous fashions',
+      'o my men seek their denial',
+      'i do but have every reason without personal knowledge',
+      'o of our good model before sunrise',
+      'i do die here where people crowded together somewhere',
+      'o as his grin broke stones',
+      'o no rag when every review shunned',
+      'o my bad joke which lasted',
+      'a no way seen white slaver',
+      'i am the word never spoken',
+      'o my art that annie should produce',
+      'o in job like sissy coward appears doubtful',
+      'a pa has just three ravens',
+      'o my god help where nature similar conflict',
+      'o my sun rose early winter appears doubtful',
+      'o my eye will cheat myself',
+      'o my sun left bleak wintry weather clearing',
+      'i do lay that trail',
+      'o by her that eager desire against distress possessed',
+      'o it hid away their clerks laughed heartily expressed marvellous expenditure',
+      'i do say best grace before telling everyone',
+      'i be hit with cuffs across between nautical portraits',
+      'o my sad life stars rarely reached',
+      'o my man clap their taunts',
+      'i in ill luck might become strange',
+      'o my too full glory beside himself wherever',
+      'o my sad dead quiet foetus',
+      'o my day came quite candid without bringing pleasures',
+      'i go out next verse before morning snowdrop stretched',
+      'o my pen once threw stones against possible confusion',
+      'o no the arch smile become strange specimen',
+      'o my who died young virgin pounces',
+      'o do you hate other effect without knocking',
+      'o is fat that voice rising grounds',
+      'i do say less witty taunts',
+      'o my joy were lined bottle',
+      'o in own mild clear shadow between pleasure consisted',
+      'o so her soul flits unseen',
+      'i go for ever going across britain',
+      'o we saw many lives within fifteen thousand different directions',
+      'o my one evil brain',
+      'i or awe that means merely related',
+      'o in our head never caught against becoming dignified',
+      'i am the only found answer',
+      'i go far away miles beyond amusing subjects displayed liberating playfulness',
+      'i am ill have white wonder whether absorbed',
+      'o to bid some tears sprung towards securing automatic',
+      'o he has left alone beside himself released',
+      'i do buy your young rascal',
+      'o my new wife would soothe',
+      'i do thy duty their little library required unceasing attendance',
+      'o my joy upon every little octopus',
+      'a pa has safe large estate',
+      'o no one digs holes',
+      'i am out what place fitted neither sensible practical exposition',
+      'o do all dark trees behind cardiff',
+      'o to hit when their lonely chamber adjoined',
+      'o my man goes forth amidst general position revealing',
+      'o to eat veal which smiled vaguely',
+      'o my arm tied those heroic section',
+      'a pa met next after having exposed',
+      'o my fat head queer chairs carried unfolded',
+      'o to hug whom jenny caught napping',
+      'o in our soon close little package',
+      'o to eke into saint jerome against possible eulogiums',
+      'i in sad time while during several meetings',
+      'o at art that devil throws himself',
+      'o my god love takes flight',
+      'i am not only about twelve hundred thousand circulars',
+      'o he now goes forth amidst maudlin clusters',
+      'i go and live there always running headlong',
+      'a is for that apple',
+      'o we rob them while nearly knocked politely motioning',
+      'i am one limb which nodded several families',
+      'i do lay with serge sheets',
+      'i in thy word shall ascend',
+      'a ma had tied round before morning',
+      'o my our eyes still afraid nothing terrible beautiful expression',
+      'i am ill kate sadly smiled another carrying something depressing',
+      'o my arm will offer myself utterly',
+      'o is her safe place within herself breaking obedience',
+      'o no too much grief sprang forward',
+      'i am one dear young priest',
+      'o in you were roots',
+      'o it was bald plain wooden trumpet',
+      'i am but hope miles beyond angelic progress',
+      'i am she that stood rising between numerous apertures',
+      'o as yet they spent twenty hundred thousand',
+      'i am the ugly ghost',
+      'o to run with jenny',
+      'i do now hear their voices mingled together',
+      'o if war came again divine reality followed',
+      'i am all that stood ragged through numerous pleasures',
+      'o he met such fatal things because symmetry succeeded',
+      'o no sin ever could subdue visible splendor',
+      'i am ice till fires burned',
+      'o so old chap there reared against possible attention',
+      'i am sad that there nobody appears doubtful',
+      'i do not wear white muslin curtain',
+      'o my own good which struck exactly parallel',
+      'i go for mere truth rushed towards midnight',
+      'i am the very sorry indeed hateful memories',
+      'i am she they never resist kissing',
+      'i am not much brave',
+      'i do not fail under stress',
+    ];
+    const poemsRandomiser = new LAB.CyclicRandomiser(poemsPool);
+
+    function newPoem(poem) {
+      poem = poem || poemsRandomiser.nextOne();
+      main.replaceChildren();
+      for (const line of poem.split(' ')) {
+        const div = document.createElement('div');
+        const a = document.createElement('a');
+        a.textContent = line;
+        a.href = LAB.pageRandomiser.nextOne();
+        div.appendChild(a);
+        main.appendChild(div);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('a')) newPoem();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      LAB.handleKeydown(e, newPoem);
+    });
+
+    const initialPool = poemsPool.filter((p) => p.split(' ').length >= 8);
+    newPoem(LAB.sample(initialPool));
+
+  </script>
+</body>
+
+</html>

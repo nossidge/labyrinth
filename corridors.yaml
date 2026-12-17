@@ -2527,3 +2527,10 @@ corridors:
     tags: [abstract, mobile, unicode]
     visual_description: >-
       A grid of cells on a black background, each with a white unicode block character ░, ▒, ▓, █ or a blank space. Each cell's shade is driven by two overlapping travelling sine waves, so the dithering brightness moves slowly across the screen. The grid dimensions adapt to the viewport. The scroll wheel speeds the animation up or back down. The entire grid is a single clickable link to a random corridor.
+  - id: snowball-poetry
+    title: Snowball Poetry
+    created: 2026-12-17 11:10
+    links: dynamic
+    tags: [images, mobile, poetry]
+    visual_description: >-
+      A poem is displayed in monospace white text from a large pool of snowball poems, where the first line has 1 letter, the second line has 2 letters, the third line has 3 letters, etc. The background is a 90's style animated snowball GIF. Clicking the background or pressing any key displays a new poem at random. Each line is a clickable link to a random corridor.

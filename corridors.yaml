@@ -2534,3 +2534,10 @@ corridors:
     tags: [images, mobile, poetry]
     visual_description: >-
       A poem is displayed in monospace white text from a large pool of snowball poems, where the first line has 1 letter, the second line has 2 letters, the third line has 3 letters, etc. The background is a 90's style animated snowball GIF. Clicking the background or pressing any key displays a new poem at random. Each line is a clickable link to a random corridor.
+  - id: magnetic-feels
+    title: Magnetic Feels
+    created: 2026-12-18 12:17
+    links: dynamic
+    tags: [major, poetry, skeuomorphic, text]
+    visual_description: >-
+      An infinite fridge door for magnetic poetry. Word tiles from curated magneticpoetry.com word kits can be moved around a pale grey striped fridge background. Drag the background to pan, scroll to zoom, and grab a word to move it around. Lassoing a group of words with the middle mouse button pins them together into a stanza that survives a page refresh, and right-clicking ungroups a stanza back to free words. Stanzas can be cut, copied, and pasted. The left-hand panel toggles word kits on and off and switches the tile colouring, and a minimap in the corner shows where all the words are. Each word is a double-clickable link to a random corridor.

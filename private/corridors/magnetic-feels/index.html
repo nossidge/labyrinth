@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+Create magnetic poetry by clicking and dragging words.
+Select from a list of curated word kits.
+Use the left button to click to move the viewpoint, or drag words to rearrange them.
+Use the middle mouse button to lasso a number of words that will join them together.
+Use the right mouse button to ungroup these stanzas.
+Stanzas can also be cut or copied, and pasted.
+Most actions can be undone with Ctrl+Z (until the page is refreshed).
+
+Word kits are taken from magneticpoetry.com.
+PDF links can be found in each product description:
+https://magneticpoetry.com/collections
+I just downloaded all these and made a list per kit.
+
+Possible future features:
+- Separate colouring for word part of speech
+- User defined words
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fridge logic">
+  <title>The Magnetic Feels</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: #e8e8ea;
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 40%),
+        repeating-linear-gradient(0deg,
+          #e8e8ea 0,
+          #e8e8ea 98px,
+          #dedee0 98px,
+          #dedee0 100px);
+      background-attachment: fixed, scroll;
+      background-size: auto, 100% 100px;
+      font-family: 'Times New Roman', serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #world {
+      position: absolute;
+      width: 0;
+      height: 0;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .magnet {
+      position: absolute;
+      padding: 4px 8px;
+      background: #fdf6e3;
+      color: #1a1a1a;
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.3),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+      border-radius: 2px;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      cursor: grab;
+      white-space: nowrap;
+      transition: box-shadow 0.2s, transform 0.1s;
+      z-index: var(--magnet-z, 5);
+    }
+
+    .magnet:hover {
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.4),
+        0 0 0 2px rgba(200, 60, 200, 0.4),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+      z-index: calc(var(--magnet-z, 5) + 1);
+    }
+
+    .magnet.dragging {
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+      cursor: grabbing;
+      transform: scale(1.1) rotate(2deg);
+      z-index: calc(var(--magnet-z, 5) + 2);
+    }
+
+    .magnet.fixed {
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.3),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .magnet.fixed.last-touched {
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.3),
+        0 0 9px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 2px #333333;
+    }
+
+    .magnet.single-last-touched {
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.3),
+        inset 0 0 0 1px #888888;
+    }
+
+    .shuffle-flash {
+      position: fixed;
+      border: 1px dashed #333333;
+      background: rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+      z-index: 9999;
+      animation: shuffle-flash-fade 1s forwards;
+    }
+
+    @keyframes shuffle-flash-fade {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    .lasso {
+      position: absolute;
+      border: 1px dashed #333333;
+      background: rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .magnet.yellow {
+      background: #fff6c0;
+    }
+
+    .magnet.pink {
+      background: #ffd0d8;
+    }
+
+    .magnet.green {
+      background: #d6f0c0;
+    }
+
+    .magnet.blue {
+      background: #c8e0ff;
+    }
+
+    .magnet.orange {
+      background: #ffe6c0;
+    }
+
+    .magnet.purple {
+      background: #e6ccff;
+    }
+
+    .magnet.cyan {
+      background: #c0f0f0;
+    }
+
+    .magnet.peach {
+      background: #ffdac0;
+    }
+
+    .magnet.mint {
+      background: #c0f8d0;
+    }
+
+    .magnet.lavender {
+      background: #d8c0ff;
+    }
+
+    .magnet.rose {
+      background: #ffc0d8;
+    }
+
+    .settings-panel {
+      position: fixed;
+      display: flex;
+      padding: 6px 8px 8px;
+      max-height: calc(100vh - 24px);
+      min-width: 160px;
+      background: #f0f0e8;
+      border: 2px outset #cfcfc4;
+      color: #1a1a1a;
+      font-family: monospace;
+      font-size: 12px;
+      top: 12px;
+      left: 12px;
+      z-index: 2000;
+      flex-direction: column;
+    }
+
+    .settings-panel h2 {
+      display: flex;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #888888;
+      font-family: monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: bold;
+      cursor: pointer;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .settings-panel h2 .toggle {
+      color: #555555;
+      font-family: monospace;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .settings-panel ul {
+      padding: 0;
+      margin: 0;
+      min-height: 0;
+      list-style: none;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .settings-panel li {
+      padding: 2px 0;
+    }
+
+    .settings-panel label {
+      display: flex;
+      cursor: pointer;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-panel label .count {
+      margin-left: auto;
+      color: #777777;
+      font-size: 10px;
+    }
+
+    .settings-panel.collapsed ul,
+    .settings-panel.collapsed .actions {
+      display: none;
+    }
+
+    .settings-panel .actions {
+      display: flex;
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed #888888;
+      gap: 4px;
+    }
+
+    .settings-panel .actions button {
+      padding: 2px 6px;
+      border: 1px outset #cfcfc4;
+      background: #e4e4dc;
+      color: #1a1a1a;
+      font-family: monospace;
+      font-size: 10px;
+    }
+
+    .settings-panel .actions button:active {
+      border-style: inset;
+    }
+
+    select {
+      width: 100%;
+      padding: 2px 6px;
+      border: 1px outset #cfcfc4;
+      background: #e4e4dc;
+      color: #1a1a1a;
+      font-family: monospace;
+      font-size: 10px;
+    }
+
+    .minimap {
+      position: fixed;
+      width: 200px;
+      height: 150px;
+      background: #f0f0e8;
+      border: 2px outset #cfcfc4;
+      cursor: grab;
+      overflow: hidden;
+      z-index: 2000;
+      bottom: 12px;
+      right: 12px;
+    }
+
+    .minimap.dragging {
+      cursor: grabbing;
+    }
+
+    .minimap-world {
+      position: absolute;
+      width: 0;
+      height: 0;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    .minimap-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      margin-top: -2px;
+      background: #888888;
+    }
+
+    .minimap-dot.fixed {
+      background: #000000;
+    }
+
+    .minimap-viewport {
+      position: absolute;
+      box-sizing: border-box;
+      border: 1px solid #aa2266;
+      background: rgba(170, 34, 102, 0.1);
+      pointer-events: none;
+    }
+
+    .top-buttons {
+      position: fixed;
+      display: flex;
+      top: 12px;
+      right: 12px;
+      z-index: 2000;
+      gap: 8px;
+    }
+
+    .top-buttons>.settings-panel {
+      position: static;
+      padding: 5px 10px;
+      min-width: auto;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .top-buttons a {
+      text-decoration: none;
+    }
+
+    .help-btn:active {
+      border-style: inset;
+    }
+
+    .help-overlay {
+      position: fixed;
+      display: none;
+      background: rgba(0, 0, 0, 0.3);
+      inset: 0;
+      z-index: 2500;
+    }
+
+    .help-overlay.open {
+      display: block;
+    }
+
+    .help-modal {
+      display: none;
+      width: 520px;
+      max-width: calc(100vw - 24px);
+      font-size: 14px;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      transform: translate(-50%, -50%);
+      z-index: 3000;
+    }
+
+    .help-modal.open {
+      display: flex;
+    }
+
+    .help-modal h2 {
+      cursor: auto;
+    }
+
+    .help-modal ul {
+      padding-left: 16px;
+      list-style: square;
+    }
+
+    .help-modal li {
+      padding: 3px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="world"></div>
+
+  <div class="minimap" id="minimap">
+    <div class="minimap-world" id="minimap-world"></div>
+    <div class="minimap-viewport" id="minimap-viewport"></div>
+  </div>
+
+  <div class="settings-panel" id="settings-panel">
+    <h2 id="settings-panel-header">
+      <span>Settings</span>
+      <span class="toggle">[ – ]</span>
+    </h2>
+    <ul id="kit-list">
+      <!-- JS will populate this with the list of all word kits -->
+    </ul>
+    <div class="actions">
+      <button type="button" id="kit-none">Unselect all</button>
+    </div>
+    <div class="actions" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+      <label for="colour-mode" style="font-size: 10px; color: #555555;">Colouring:</label>
+      <select id="colour-mode">
+        <option value="white">White</option>
+        <option value="random">Random</option>
+        <option value="kit">By word kit</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="top-buttons">
+    <div class="settings-panel help-btn" id="shuffle-btn" title="Shuffle the words in view">&#8635;
+    </div>
+    <div class="settings-panel help-btn" id="reset-btn" title="Return to origin">&#x233E;</div>
+    <div class="settings-panel help-btn" id="help-btn" title="Help">?</div>
+    <a class="settings-panel help-btn" id="exit-btn" title="Exit" href="../index.html">&#x21A9;</a>
+  </div>
+
+  <div class="help-overlay" id="help-overlay"></div>
+
+  <div class="settings-panel help-modal" id="help-modal">
+    <h2>
+      <span>The Magnetic Feels</span>
+      <span class="toggle" id="help-modal-close" role="button">[ × ]</span>
+    </h2>
+    <ul>
+      <li>
+        An infinite fridge for your infinite poetry!
+      </li>
+      <li>
+        Navigate around by clicking and dragging the background with the left mouse button.
+      </li>
+      <li>
+        Each word can be moved using the left mouse button.
+      </li>
+      <li>
+        Group multiple words together by clicking and dragging a rectangle area
+        with the middle mouse button.
+      </li>
+      <li>
+        Stanzas that are grouped in this way will not be reset.
+        They will persist on page refresh.
+      </li>
+      <li>
+        Ungroup a stanza with the right click button.
+      </li>
+      <li>
+        Ctrl+C, Ctrl+X, Ctrl+V, and Delete operate on the last-touched magnet or stanza.
+      </li>
+      <li>
+        Ctrl+Z undoes the last action.
+      </li>
+      <li>
+        Use the arrow keys to nudge the last-touched magnet.
+        Hold Shift or Ctrl to nudge by larger amounts.
+      </li>
+      <li>
+        Lists of related words can be selected on the left.
+      </li>
+      <li>
+        These are themed word lists from
+        <a href="https://magneticpoetry.com/">magneticpoetry.com</a>.
+      </li>
+    </ul>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script src="word-list.js"></script>
+  <script>
+    const LAB = new Labyrinth('magnetic-feels');
+
+    const colourModeSelect = document.getElementById('colour-mode');
+
+    const COLOURS = [
+      'blue',
+      'cyan',
+      'green',
+      'lavender',
+      'mint',
+      'orange',
+      'peach',
+      'pink',
+      'purple',
+      'rose',
+      'yellow',
+    ];
+
+    // const wordLists = { kitName: [word, word, ...] }
+    // This is declared by word-list.js
+
+    // Active magnets per kit: { kitName: [HTMLElement | null, ...] }
+    const activeMagnets = {};
+
+    const DEFAULT_KIT = 'Original';
+    let colourMode = colourModeSelect.value || 'white';
+    let nextGroupId = 1;
+    let nextMagnetId = 1;
+    let lasso = null;
+    let lassoEl = null;
+    let lastTouched = null; // { type: 'group', groupId } or { type: 'single', el }
+
+    // When the user interacts with a magnet or group, move to the top.
+    let topZ = 100;
+    function raiseMagnets(els) {
+      const z = ++topZ;
+      els.forEach(el => el.style.setProperty('--magnet-z', z));
+    }
+
+    // The kit colour is deterministic, using its name as a hash.
+    function kitColour(kit) {
+      let h = 0;
+      for (let i = 0; i < kit.length; i++) {
+        h = (h * 31 + kit.charCodeAt(i)) >>> 0;
+      }
+      return COLOURS[h % COLOURS.length];
+    }
+
+    function applyColourMode() {
+      document.querySelectorAll('.magnet').forEach(m => {
+        m.classList.remove(...COLOURS);
+
+        if (colourMode === 'random') {
+          if (m.dataset.randomColour && m.dataset.randomColour !== 'none') {
+            m.classList.add(m.dataset.randomColour);
+          }
+        } else if (colourMode === 'kit') {
+          if (m.dataset.kit) m.classList.add(kitColour(m.dataset.kit));
+        }
+      });
+    }
+
+    colourModeSelect.addEventListener('change', (e) => {
+      colourMode = e.target.value;
+      applyColourMode();
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Infinite-plane panning
+    // The #world element is translated by (panX, panY).
+    // Magnets are children inside it in "world" coordinates.
+    // When you drag the background, the world is panned.
+
+    const world = document.getElementById('world');
+    let panX = 0;
+    let panY = 0;
+    let scale = 1;
+
+    // Fraction of the page width/height to keep clear when scattering magnets.
+    const SCATTER_MARGIN = 0.15;
+
+    // The scatter area is the current viewport inset by SCATTER_MARGIN.
+    function scatterArea() {
+      return {
+        minX: (window.innerWidth * SCATTER_MARGIN - panX) / scale,
+        maxX: (window.innerWidth * (1 - SCATTER_MARGIN) - panX) / scale,
+        minY: (window.innerHeight * SCATTER_MARGIN - panY) / scale,
+        maxY: (window.innerHeight * (1 - SCATTER_MARGIN) - panY) / scale,
+      };
+    }
+    const MIN_SCALE = 0.25; // 400% zoomed out
+    const MAX_SCALE = 2;    // 200% zoomed in
+
+    const VIEW_KEY = 'magneticFeels.view';
+
+    function saveViewNow() {
+      try {
+        localStorage.setItem(VIEW_KEY, JSON.stringify({ panX, panY, scale }));
+      } catch (e) {
+        console.error('Failed to save view', e);
+      }
+    }
+
+    // applyPan() runs on every mousemove while panning, so debounce the localStorage write.
+    let saveViewTimer = null;
+    function saveView() {
+      if (saveViewTimer) return;
+      saveViewTimer = setTimeout(() => {
+        saveViewTimer = null;
+        saveViewNow();
+      }, 100);
+    }
+    window.addEventListener('pagehide', () => {
+      if (!saveViewTimer) return;
+      clearTimeout(saveViewTimer);
+      saveViewTimer = null;
+      saveViewNow();
+    });
+
+    // Restore the saved pan/zoom before spawning any words.
+    // So the default kit is ransomised into the viewport the user last had open.
+    function restoreView() {
+      try {
+        const view = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
+        if (view && isFinite(view.panX) && isFinite(view.panY) && isFinite(view.scale)) {
+          panX = view.panX;
+          panY = view.panY;
+          scale = Math.min(Math.max(view.scale, MIN_SCALE), MAX_SCALE);
+          applyPan();
+        }
+      } catch (e) {
+        // Ignore a dodgy view record.
+      }
+    }
+
+    function applyPan() {
+      world.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      // Scroll the background image stripes with the world.
+      document.body.style.backgroundPosition = `0 0, ${panX}px ${panY}px`;
+      updateMinimapView();
+      saveView();
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Zoom
+    // Wheel up = zoom out, wheel down = zoom in.
+    window.addEventListener('wheel', (e) => {
+      if (e.target.closest('.settings-panel')) return;
+      if (e.target.closest('.minimap')) return;
+      if (e.target.closest('.help-overlay')) return;
+      e.preventDefault();
+
+      const oldScale = scale;
+      const zoomFactor = Math.exp(-e.deltaY * 0.0015);
+      let newScale = oldScale * zoomFactor;
+      if (newScale < MIN_SCALE) newScale = MIN_SCALE;
+      if (newScale > MAX_SCALE) newScale = MAX_SCALE;
+      if (newScale === oldScale) return;
+
+      // The world point under the mouse stays anchored as the zoom changes.
+      const mx = e.clientX;
+      const my = e.clientY;
+      const ratio = newScale / oldScale;
+      panX = mx - (mx - panX) * ratio;
+      panY = my - (my - panY) * ratio;
+      scale = newScale;
+      applyPan();
+    }, { passive: false });
+
+    const PAN_BUTTON = 0;   // left button pans the background
+    const LASSO_BUTTON = 1; // middle button starts a lasso
+
+    let panDrag = null;
+
+    // Start a lasso selection from the current screen point.
+    function startLasso(e) {
+      const wx0 = (e.clientX - panX) / scale;
+      const wy0 = (e.clientY - panY) / scale;
+      lasso = {
+        wx: wx0,
+        wy: wy0,
+        left: wx0,
+        top: wy0,
+        width: 0,
+        height: 0
+      };
+      lassoEl = document.createElement('div');
+      lassoEl.className = 'lasso';
+      lassoEl.style.left = lasso.wx + 'px';
+      lassoEl.style.top = lasso.wy + 'px';
+      lassoEl.style.width = '0px';
+      lassoEl.style.height = '0px';
+      world.appendChild(lassoEl);
+    }
+
+    // Grow the lasso rectangle to the current screen point.
+    function updateLasso(e) {
+      const currentWX = (e.clientX - panX) / scale;
+      const currentWY = (e.clientY - panY) / scale;
+      const left = Math.min(lasso.wx, currentWX);
+      const top = Math.min(lasso.wy, currentWY);
+      const width = Math.abs(currentWX - lasso.wx);
+      const height = Math.abs(currentWY - lasso.wy);
+
+      lassoEl.style.left = left + 'px';
+      lassoEl.style.top = top + 'px';
+      lassoEl.style.width = width + 'px';
+      lassoEl.style.height = height + 'px';
+
+      lasso.left = left;
+      lasso.top = top;
+      lasso.width = width;
+      lasso.height = height;
+    }
+
+    // Finish the lasso.
+    // The magnets in the selection become fixed.
+    // Then the selection is removed.
+    function finishLasso() {
+      // Possbily unnecessary, but only respond to rectangles larger than some minimum area.
+      if (lasso.width * scale > 5 && lasso.height * scale > 5) {
+        const rect = {
+          left: lasso.left,
+          top: lasso.top,
+          right: lasso.left + lasso.width,
+          bottom: lasso.top + lasso.height
+        };
+        const groupId = nextGroupId++;
+        const magnetsInLasso = Array.from(document.querySelectorAll('.magnet')).filter(m => {
+          const mLeft = parseFloat(m.style.left);
+          const mTop = parseFloat(m.style.top);
+          const mRight = mLeft + m.offsetWidth;
+          const mBottom = mTop + m.offsetHeight;
+          return !(mLeft > rect.right || mRight < rect.left || mTop > rect.bottom || mBottom < rect.top);
+        });
+
+        if (magnetsInLasso.length > 0) {
+          // Remember the prior fixed/group state of each magnet so undo can restore it.
+          // (They may have been free words or part of another stanza).
+          const changes = magnetsInLasso.map(m => ({
+            id: m.dataset.magnetId,
+            fixed: m.classList.contains('fixed'),
+            groupId: m.dataset.groupId || null
+          }));
+          magnetsInLasso.forEach(m => {
+            m.classList.add('fixed');
+            m.dataset.groupId = groupId;
+            if (m._dot) m._dot.classList.add('fixed');
+          });
+          raiseMagnets(magnetsInLasso);
+          pushUndo({ type: 'fixed', changes });
+          lastTouched = { type: 'group', groupId };
+          updateLastTouched();
+          saveFixed();
+        }
+      }
+      if (lassoEl) lassoEl.remove();
+      lasso = null;
+      lassoEl = null;
+    }
+
+    document.addEventListener('mousedown', (e) => {
+      // Ignore clicks on magnets or UI chrome.
+      if (e.target.closest('.magnet')) return;
+      if (e.target.closest('.settings-panel')) return;
+      if (e.target.closest('.help-overlay')) return;
+
+      if (e.button === PAN_BUTTON) {
+        panDrag = {
+          sx: e.clientX,
+          sy: e.clientY,
+          startPanX: panX,
+          startPanY: panY,
+        };
+        e.preventDefault();
+      } else if (e.button === LASSO_BUTTON) {
+        startLasso(e);
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (panDrag) {
+        panX = panDrag.startPanX + (e.clientX - panDrag.sx);
+        panY = panDrag.startPanY + (e.clientY - panDrag.sy);
+        applyPan();
+      } else if (lasso) {
+        updateLasso(e);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (panDrag) {
+        panDrag = null;
+      } else if (lasso) {
+        finishLasso();
+      }
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Minimap
+    // Bottom-right minimap shows magnet positions and the current viewport.
+    // The viewport rect stays centred in the minimap.
+    // Clicking + dragging on the minimap pans the real world.
+
+    const MINIMAP_W = 200;
+    const MINIMAP_H = 150;
+    const MINIMAP_SCALE = 0.04; // 1 minimap px = 25 world px
+
+    const minimapEl = document.getElementById('minimap');
+    const minimapWorld = document.getElementById('minimap-world');
+    const minimapViewport = document.getElementById('minimap-viewport');
+
+    function updateMinimapView() {
+      // World coord at the centre of the screen.
+      const vcWX = (window.innerWidth / 2 - panX) / scale;
+      const vcWY = (window.innerHeight / 2 - panY) / scale;
+
+      // Translate the minimap-world so that (vcWX, vcWY) is in the middle of the minimap panel.
+      const tx = MINIMAP_W / 2 - vcWX * MINIMAP_SCALE * scale;
+      const ty = MINIMAP_H / 2 - vcWY * MINIMAP_SCALE * scale;
+      minimapWorld.style.transform =
+        `translate(${tx}px, ${ty}px) scale(${scale})`;
+
+      // The viewport rect stays a constant size.
+      // (The zoom is reflected in the scale of the minimap world.)
+      const vw = window.innerWidth * MINIMAP_SCALE;
+      const vh = window.innerHeight * MINIMAP_SCALE;
+      minimapViewport.style.width = vw + 'px';
+      minimapViewport.style.height = vh + 'px';
+      minimapViewport.style.left = (MINIMAP_W / 2 - vw / 2) + 'px';
+      minimapViewport.style.top = (MINIMAP_H / 2 - vh / 2) + 'px';
+    }
+
+    function addMinimapDot(magnetEl) {
+      const dot = document.createElement('div');
+      dot.className = 'minimap-dot';
+      if (magnetEl.classList.contains('fixed')) dot.classList.add('fixed');
+      magnetEl._dot = dot;
+      minimapWorld.appendChild(dot);
+      updateMinimapDot(magnetEl);
+    }
+
+    function updateMinimapDot(magnetEl) {
+      const dot = magnetEl._dot;
+      if (!dot) return;
+      const x = parseFloat(magnetEl.style.left) * MINIMAP_SCALE;
+      const y = parseFloat(magnetEl.style.top) * MINIMAP_SCALE;
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+    }
+
+    // Drag-to-pan on the minimap.
+    let minimapDrag = null;
+    minimapEl.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      minimapDrag = {
+        sx: e.clientX,
+        sy: e.clientY,
+        startPanX: panX,
+        startPanY: panY,
+      };
+      minimapEl.classList.add('dragging');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!minimapDrag) return;
+      const dx = e.clientX - minimapDrag.sx;
+      const dy = e.clientY - minimapDrag.sy;
+      panX = minimapDrag.startPanX - dx / MINIMAP_SCALE;
+      panY = minimapDrag.startPanY - dy / MINIMAP_SCALE;
+      applyPan();
+    });
+    window.addEventListener('mouseup', () => {
+      if (minimapDrag) {
+        minimapDrag = null;
+        minimapEl.classList.remove('dragging');
+      }
+    });
+
+    // Just in case the window loses focus mid-drag (e.g. Alt+Tab).
+    // Because then no mouseup will happen, which would leave a drag stuck.
+    window.addEventListener('blur', () => {
+      panDrag = null;
+      minimapDrag = null;
+      minimapEl.classList.remove('dragging');
+      if (lasso) {
+        lassoEl.remove();
+        lasso = null;
+        lassoEl = null;
+      }
+      window.dispatchEvent(new MouseEvent('mouseup'));
+    });
+
+    // Initial render so the viewport rect is sized correctly.
+    updateMinimapView();
+
+    // Debounce this resize event, to save a few CPU cycles.
+    let minimapResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(minimapResizeTimer);
+      minimapResizeTimer = setTimeout(updateMinimapView, 100);
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Persistence
+    // Magnets that in fixed stanzas persist across page reloads.
+    const STORAGE_KEY = 'magneticFeels.fixed';
+
+    function saveFixed() {
+      const fixed = Array.from(document.querySelectorAll('.magnet.fixed')).map(m => ({
+        word: m.textContent.replace(/\u00A0/g, ' '),
+        kit: m.dataset.kit || '',
+        left: parseFloat(m.style.left),
+        top: parseFloat(m.style.top),
+        groupId: m.dataset.groupId || null,
+        randomColour: m.dataset.randomColour || 'none'
+      }));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fixed));
+      } catch (e) {
+        console.error('Failed to save fixed magnets', e);
+      }
+    }
+
+    // Restore any fixed magnets from previous sessions before activating the default kit.
+    function restoreFixed() {
+      let raw;
+      try {
+        raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        raw = [];
+      }
+      if (!Array.isArray(raw) || raw.length === 0) return;
+
+      let maxGroupId = 0;
+      raw.forEach(item => {
+        const kit = item.kit;
+        if (!kit || !wordLists[kit]) return; // skip unknown kits
+        const m = placeMagnet(item.word, kit, { left: item.left, top: item.top });
+        if (item.randomColour) m.dataset.randomColour = item.randomColour;
+        m.classList.add('fixed');
+        if (m._dot) m._dot.classList.add('fixed');
+        if (item.groupId) {
+          m.dataset.groupId = item.groupId;
+          const gid = parseInt(item.groupId, 10);
+          if (!isNaN(gid) && gid > maxGroupId) maxGroupId = gid;
+        }
+      });
+      if (maxGroupId >= nextGroupId) nextGroupId = maxGroupId + 1;
+
+      // Re-apply colours so any restored random colours show under the current colouring mode.
+      applyColourMode();
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Shuffle
+    // Find every word that is currently inside the scatter area.
+    // Relocate each to a random spot inside that same area.
+    function shuffleWords() {
+      flashShuffleArea();
+      const area = scatterArea();
+      const moved = [];
+      Array.from(document.querySelectorAll('.magnet')).forEach(m => {
+        // Don't move words that are in a fixed stanza group.
+        if (m.classList.contains('fixed')) return;
+        const mx = parseFloat(m.style.left);
+        const my = parseFloat(m.style.top);
+        if (mx < area.minX || mx > area.maxX || my < area.minY || my > area.maxY) return;
+        moved.push({ id: m.dataset.magnetId, left: mx, top: my });
+        m.style.left = LAB.rand(area.minX, area.maxX) + 'px';
+        m.style.top = LAB.rand(area.minY, area.maxY) + 'px';
+        updateMinimapDot(m);
+      });
+      if (moved.length > 0) pushUndo({ type: 'move', moves: moved });
+    }
+
+    // Create a rectangle area to show where words are being shuffled.
+    // Fade this out after one second.
+    function flashShuffleArea() {
+      const left = window.innerWidth * SCATTER_MARGIN;
+      const top = window.innerHeight * SCATTER_MARGIN;
+      const flash = document.createElement('div');
+      flash.className = 'shuffle-flash';
+      flash.style.left = left + 'px';
+      flash.style.top = top + 'px';
+      flash.style.width = (window.innerWidth * (1 - 2 * SCATTER_MARGIN)) + 'px';
+      flash.style.height = (window.innerHeight * (1 - 2 * SCATTER_MARGIN)) + 'px';
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 1000);
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Copy / Cut / Paste
+    // The clipboard slot stores a set of magnets (a stanza or a single word) as relative offsets.
+    // Cut/copy operate on the most recently interacted magnet or stanza.
+    // Paste spawns them centred on the current viewport.
+
+    let clipboard = null; // [{ word, kit, dx, dy, randomColour, fixed }, ...] or null
+
+    // The magnets of the most recently touched thing.
+    // This can be a stanza group or a single word magnet.
+    function lastTouchedMagnets() {
+      if (!lastTouched) return [];
+      if (lastTouched.type === 'group') return groupMagnets(lastTouched.groupId);
+      if (lastTouched.el && lastTouched.el.isConnected) return [lastTouched.el];
+      return [];
+    }
+
+    // Highlight the most recently touched magnet(s) by tinting their border.
+    function updateLastTouched() {
+      document.querySelectorAll('.magnet.last-touched, .magnet.single-last-touched')
+        .forEach(m => m.classList.remove('last-touched', 'single-last-touched'));
+      if (!lastTouched) return;
+      const cls = lastTouched.type === 'single' ? 'single-last-touched' : 'last-touched';
+      lastTouchedMagnets().forEach(m => m.classList.add(cls));
+    }
+
+    function groupMagnets(groupId) {
+      return Array.from(document.querySelectorAll(`.magnet[data-group-id="${groupId}"]`));
+    }
+
+    // Magnets are referenced by `data-magnet-id` rather than by element.
+    // Because it messed up Ctrl+X and undo when we used by-element.
+    function magnetById(id) {
+      return document.querySelector(`.magnet[data-magnet-id="${id}"]`);
+    }
+
+    // Read a set of magnets as clipboard data.
+    // Words have offsets relative to the first magnet, so the shape is preserved on paste.
+    function readMagnets(magnets) {
+      const baseX = parseFloat(magnets[0].style.left);
+      const baseY = parseFloat(magnets[0].style.top);
+      return magnets.map(m => ({
+        word: m.textContent.replace(/\u00A0/g, ' '),
+        kit: m.dataset.kit || '',
+        dx: parseFloat(m.style.left) - baseX,
+        dy: parseFloat(m.style.top) - baseY,
+        randomColour: m.dataset.randomColour || 'none',
+        fixed: m.classList.contains('fixed')
+      }));
+    }
+
+    // Free the kit-list slot an element occupies.
+    // So the word can be re-spawned if its kit is toggled on again.
+    function freeUpSlot(el) {
+      for (const kit in activeMagnets) {
+        const list = activeMagnets[kit];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i] === el) list[i] = null;
+        }
+      }
+    }
+
+    // Reclaim the kit-list slot a restored magnet belongs to.
+    // If its kit is still active and the slot is free.
+    function claimSlot(m) {
+      const kit = m.dataset.kit;
+      if (!activeMagnets[kit]) return;
+      const list = activeMagnets[kit];
+      const words = wordLists[kit] || [];
+      const word = m.textContent.replace(/\u00A0/g, ' ');
+      for (let i = 0; i < list.length; i++) {
+        if (!list[i] && words[i] === word) {
+          list[i] = m;
+          return;
+        }
+      }
+    }
+
+    function doCopy() {
+      const magnets = lastTouchedMagnets();
+      if (magnets.length === 0) return;
+      clipboard = readMagnets(magnets);
+    }
+
+    // Remove a set of magnets from the page:
+    // - Free their kit slots
+    // - Remove their minimap dots
+    // - Clear the last-touched highlight
+    function deleteMagnets(magnets) {
+      magnets.forEach(m => {
+        freeUpSlot(m);
+        if (m._dot) m._dot.remove();
+        m.remove();
+      });
+      lastTouched = null;
+      updateLastTouched();
+      saveFixed();
+    }
+
+    // Snapshot a set of magnets with absolute positions and group info.
+    // This is so they can be restored later by undo.
+    function captureMagnets(magnets) {
+      return magnets.map(m => ({
+        id: m.dataset.magnetId || '',
+        word: m.textContent.replace(/\u00A0/g, ' '),
+        kit: m.dataset.kit || '',
+        left: parseFloat(m.style.left),
+        top: parseFloat(m.style.top),
+        randomColour: m.dataset.randomColour || 'none',
+        fixed: m.classList.contains('fixed'),
+        groupId: m.dataset.groupId || null
+      }));
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Undo
+    // Keep an undo stack that covers every user action that changes the page.
+    // Each entry saves what happened so it can be reversed:
+    //   { type: 'paste',  magnets: [id, ...] }
+    //   { type: 'remove', items: [{ id, word, kit, left, top, ... }, ...] }
+    //   { type: 'move',   moves: [{ id, left, top }, ...] }
+    //   { type: 'fixed',  changes: [{ id, fixed, groupId }, ...] }
+    //   { type: 'kit',    kit, on: true|false }
+    const UNDO_LIMIT = 100;
+    let undoStack = [];
+
+    function pushUndo(entry) {
+      undoStack.push(entry);
+      if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    }
+
+    // Each undoable action type has a handler function.
+    const undoHandlers = {
+      paste(entry) {
+        entry.magnets.forEach(id => {
+          const m = magnetById(id);
+          if (!m) return;
+          if (m._dot) m._dot.remove();
+          m.remove();
+        });
+      },
+      remove(entry) {
+        entry.items.forEach(d => {
+          if (!wordLists[d.kit]) return;
+          const m = placeMagnet(d.word, d.kit, { left: d.left, top: d.top });
+          m.dataset.magnetId = d.id; // restore the original identity
+          m.dataset.randomColour = d.randomColour;
+          if (d.fixed) {
+            m.classList.add('fixed');
+            if (d.groupId) m.dataset.groupId = d.groupId;
+            if (m._dot) m._dot.classList.add('fixed');
+          }
+          claimSlot(m);
+        });
+        applyColourMode();
+      },
+      move(entry) {
+        entry.moves.forEach(d => {
+          const m = magnetById(d.id);
+          if (!m) return;
+          m.style.left = d.left + 'px';
+          m.style.top = d.top + 'px';
+          updateMinimapDot(m);
+        });
+      },
+      fixed(entry) {
+        entry.changes.forEach(d => {
+          const m = magnetById(d.id);
+          if (!m) return;
+          m.classList.toggle('fixed', d.fixed);
+          if (d.groupId) m.dataset.groupId = d.groupId;
+          else delete m.dataset.groupId;
+          if (m._dot) m._dot.classList.toggle('fixed', d.fixed);
+        });
+      },
+      // Turning a kit on is undone by turning it off, and vice versa.
+      // Use the raw activate/deactivate (not the toggle helpers),
+      // so we don't push a new undo entry while undoing.
+      kit(entry) {
+        if (entry.on) deactivateKit(entry.kit);
+        else activateKit(entry.kit);
+        const cb = document.querySelector(`input[data-kit="${entry.kit}"]`);
+        if (cb) cb.checked = !entry.on;
+      },
+    };
+
+    function doUndo() {
+      const entry = undoStack.pop();
+      if (!entry) return;
+      const handler = undoHandlers[entry.type];
+      if (handler) handler(entry);
+      lastTouched = null;
+      updateLastTouched();
+      saveFixed();
+    }
+
+    function doCut() {
+      const magnets = lastTouchedMagnets();
+      if (magnets.length === 0) return;
+      clipboard = readMagnets(magnets);
+      pushUndo({ type: 'remove', items: captureMagnets(magnets) });
+      deleteMagnets(magnets);
+    }
+
+    function doDelete() {
+      const magnets = lastTouchedMagnets();
+      if (magnets.length === 0) return;
+      pushUndo({ type: 'remove', items: captureMagnets(magnets) });
+      deleteMagnets(magnets);
+    }
+
+    function doPaste() {
+      if (!clipboard) return;
+      const cx = (window.innerWidth / 2 - panX) / scale;
+      const cy = (window.innerHeight / 2 - panY) / scale;
+      const xs = clipboard.map(d => d.dx);
+      const ys = clipboard.map(d => d.dy);
+      const ox = cx - (Math.min(...xs) + Math.max(...xs)) / 2;
+      const oy = cy - (Math.min(...ys) + Math.max(...ys)) / 2;
+      const isFixed = clipboard.every(d => d.fixed);
+      const groupId = isFixed ? nextGroupId++ : null;
+      const pasted = [];
+      clipboard.forEach(d => {
+        if (!wordLists[d.kit]) return;
+        const m = placeMagnet(d.word, d.kit, { left: ox + d.dx, top: oy + d.dy });
+        m.dataset.randomColour = d.randomColour;
+        if (isFixed) {
+          m.classList.add('fixed');
+          m.dataset.groupId = groupId;
+          if (m._dot) m._dot.classList.add('fixed');
+        }
+        pasted.push(m);
+      });
+      applyColourMode();
+      if (isFixed) {
+        lastTouched = { type: 'group', groupId };
+      } else if (pasted.length === 1) {
+        lastTouched = { type: 'single', el: pasted[0] };
+      } else {
+        lastTouched = null;
+      }
+      updateLastTouched();
+      if (pasted.length > 0) {
+        raiseMagnets(pasted);
+        pushUndo({ type: 'paste', magnets: pasted.map(m => m.dataset.magnetId) });
+      }
+      saveFixed();
+    }
+
+    // Shortcuts must work no matter where focus is, and a checkbox has focus after being clicked.
+    // We only want to disregard these events on a field that allows the user to type input.
+    // I'm adding this now because later on I might want to add the capability for users
+    // to add their own word kits. So there's no textarea now, but there might be later.
+    function inTextInput() {
+      const selection = 'input:not([type=checkbox]), textarea';
+      return document.activeElement && document.activeElement.closest(selection);
+    }
+
+    // Event code just for cut/copy/paste.
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (inTextInput()) return;
+      const k = e.key.toLowerCase();
+      if (k === 'c') {
+        doCopy();
+        e.preventDefault();
+      } else if (k === 'x') {
+        doCut();
+        e.preventDefault();
+      } else if (k === 'v') {
+        doPaste();
+        e.preventDefault();
+      } else if (k === 'z') {
+        doUndo();
+        e.preventDefault();
+      }
+    });
+
+    // Delete / Backspace deletes the last-touched magnet or stanza.
+    document.addEventListener('keydown', (e) => {
+      if (inTextInput()) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        doDelete();
+        e.preventDefault();
+      }
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Magnet creation
+
+    function placeMagnet(word, kit, opts) {
+      const m = document.createElement('a');
+      m.className = 'magnet';
+      m.dataset.kit = kit;
+      m.dataset.magnetId = nextMagnetId++;
+
+      const randomColour = LAB.sample(COLOURS);
+      m.dataset.randomColour = randomColour || 'none';
+      if (colourMode === 'kit') {
+        m.classList.add(kitColour(kit));
+      } else if (colourMode === 'random' && randomColour) {
+        m.classList.add(randomColour);
+      }
+
+      // Use non-breaking spaces so multi-word magnets (e.g. "hard drive") stay on a single line.
+      // (`.magnet { white-space: nowrap; }` should cover this, but keep this code for safety.)
+      m.textContent = word.replace(/ /g, '\u00A0');
+      m.href = LAB.pageRandomiser.nextOne();
+
+      // Use the supplied world coords if given (used when restoring fixed magnets from storage).
+      // Otherwise spawn somewhere inside the current viewport.
+      let x, y;
+      if (opts && typeof opts.left === 'number' && typeof opts.top === 'number') {
+        x = opts.left;
+        y = opts.top;
+      } else {
+        const area = scatterArea();
+        x = LAB.rand(area.minX, area.maxX);
+        y = LAB.rand(area.minY, area.maxY);
+      }
+      m.style.left = x + 'px';
+      m.style.top = y + 'px';
+
+      world.appendChild(m);
+      addMinimapDot(m);
+
+      attachMagnetDrag(m);
+
+      // Single click is ignored so that only a deliberate double-click follows the link.
+      m.addEventListener('click', (e) => e.preventDefault());
+      m.addEventListener('dblclick', () => { window.location.href = m.href; });
+      // Right-click unfixes fixed magnet(s) back into free word(s).
+      m.addEventListener('contextmenu', (e) => { e.preventDefault(); ungroupMagnet(m); });
+
+      return m;
+    }
+
+    // Left-click drag for a magnet (and, if it is a fixed stanza, for the whole stanza).
+    function attachMagnetDrag(m) {
+      m.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return; // Only drag on left click
+        e.preventDefault();
+        e.stopPropagation(); // don't start a background pan
+
+        const isFixed = m.classList.contains('fixed');
+        const groupId = m.dataset.groupId;
+        let targets = [m];
+        if (isFixed && groupId) {
+          targets = groupMagnets(groupId);
+          lastTouched = { type: 'group', groupId };
+        } else {
+          lastTouched = { type: 'single', el: m };
+        }
+        updateLastTouched();
+        raiseMagnets(targets);
+
+        const drag = {
+          targets: targets.map(t => ({
+            el: t,
+            ox: (e.clientX - panX) / scale - parseFloat(t.style.left),
+            oy: (e.clientY - panY) / scale - parseFloat(t.style.top)
+          })),
+          moved: false,
+          // Positions before the drag, so undo can put things back.
+          start: targets.map(t => ({
+            id: t.dataset.magnetId,
+            left: parseFloat(t.style.left),
+            top: parseFloat(t.style.top)
+          })),
+        };
+        targets.forEach(t => t.classList.add('dragging'));
+
+        const onMove = (ev) => {
+          drag.targets.forEach(t => {
+            t.el.style.left = ((ev.clientX - panX) / scale - t.ox) + 'px';
+            t.el.style.top = ((ev.clientY - panY) / scale - t.oy) + 'px';
+            updateMinimapDot(t.el);
+          });
+          drag.moved = true;
+        };
+
+        // The window mousemove/mouseup listeners are only attached for the duration of the drag.
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          const movedFixed = drag.moved && drag.targets.some(t => t.el.classList.contains('fixed'));
+          drag.targets.forEach(t => t.el.classList.remove('dragging'));
+          if (drag.moved) pushUndo({ type: 'move', moves: drag.start });
+          if (movedFixed) saveFixed();
+        };
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    // Free a fixed magnet(s) so the words are no longer pinned to the fridge.
+    // The prior fixed/group state is recorded on the undo stack first so it can be restored.
+    function ungroupMagnet(m) {
+      if (!m.classList.contains('fixed')) return;
+      const groupId = m.dataset.groupId;
+      if (groupId) {
+        const els = groupMagnets(groupId);
+        const changes = els.map(el => ({ id: el.dataset.magnetId, fixed: true, groupId }));
+        els.forEach(el => {
+          el.classList.remove('fixed');
+          delete el.dataset.groupId;
+          if (el._dot) el._dot.classList.remove('fixed');
+        });
+        pushUndo({ type: 'fixed', changes });
+        if (lastTouched && lastTouched.type === 'group' && lastTouched.groupId === groupId) {
+          lastTouched = null;
+        }
+        updateLastTouched();
+      } else {
+        pushUndo({ type: 'fixed', changes: [{ id: m.dataset.magnetId, fixed: true, groupId: null }] });
+        m.classList.remove('fixed');
+        if (m._dot) m._dot.classList.remove('fixed');
+      }
+      saveFixed();
+    }
+
+    function activateKit(kit) {
+      if (!activeMagnets[kit]) {
+        activeMagnets[kit] = new Array((wordLists[kit] || []).length).fill(null);
+      }
+      const words = wordLists[kit] || [];
+      for (let i = 0; i < words.length; i++) {
+        if (!activeMagnets[kit][i]) {
+          activeMagnets[kit][i] = placeMagnet(words[i], kit);
+        }
+      }
+    }
+
+    function deactivateKit(kit) {
+      const list = activeMagnets[kit];
+      if (!list) return;
+      let anyFixed = false;
+      for (let i = 0; i < list.length; i++) {
+        const el = list[i];
+        if (!el) continue;
+        if (el.classList.contains('fixed')) {
+          anyFixed = true;
+        } else {
+          if (el._dot) el._dot.remove();
+          el.remove();
+          list[i] = null;
+        }
+      }
+      if (!anyFixed) delete activeMagnets[kit];
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Kit chooser UI
+
+    function displayKitName(kit) {
+      if (kit === 'Original') return '* Original';
+      if (kit === 'Poet') return '* Poet';
+      return kit;
+    }
+
+    function sortKitName(kit) {
+      if (kit === 'Original') return '* Original';
+      if (kit === 'Poet') return '* Poet';
+      if (kit === "'Merica") return 'Merica';
+      return kit;
+    }
+
+    function sortedKits() {
+      return Object.keys(wordLists).sort((a, b) => {
+        const ka = sortKitName(a), kb = sortKitName(b);
+        if (ka < kb) return -1;
+        if (ka > kb) return 1;
+        return 0;
+      });
+    }
+
+    // How many of a kit's list slots currently hold a live magnet (0 for a kit that isn't active).
+    function countActiveKit(kit) {
+      const list = activeMagnets[kit];
+      return list ? list.filter(Boolean).length : 0;
+    }
+
+    // Activate or deactivate a kit when the user clicks the checkbox or undos a previous click.
+    function toggleKit(kit, on) {
+      const before = countActiveKit(kit);
+      if (on) activateKit(kit);
+      else deactivateKit(kit);
+      const after = countActiveKit(kit);
+      if (on ? after > before : before > after) {
+        pushUndo({ type: 'kit', kit, on });
+      }
+    }
+
+    function buildKitPanel() {
+      const ul = document.getElementById('kit-list');
+      ul.replaceChildren();
+
+      const kits = sortedKits();
+      kits.forEach(kit => {
+        const li = document.createElement('li');
+        const label = document.createElement('label');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.kit = kit;
+        cb.checked = (kit === DEFAULT_KIT);
+
+        const name = document.createElement('span');
+        name.textContent = displayKitName(kit);
+
+        const count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = wordLists[kit].length;
+
+        cb.addEventListener('change', () => {
+          toggleKit(kit, cb.checked);
+        });
+
+        label.appendChild(cb);
+        label.appendChild(name);
+        label.appendChild(count);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+
+      // Collapse/expand the panel header.
+      const header = document.getElementById('settings-panel-header');
+      const panel = document.getElementById('settings-panel');
+      const toggle = header.querySelector('.toggle');
+      header.addEventListener('click', () => {
+        panel.classList.toggle('collapsed');
+        toggle.textContent = panel.classList.contains('collapsed') ? '[ + ]' : '[ – ]';
+      });
+
+      // "Unselect all" button unchecks every active kit.
+      document.getElementById('kit-none').addEventListener('click', () => {
+        ul.querySelectorAll('input[type=checkbox]').forEach(cb => {
+          if (cb.checked) {
+            cb.checked = false;
+            toggleKit(cb.dataset.kit, false);
+          }
+        });
+      });
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Nudging
+    // Arrow / WASD / HJKL keys nudge the most recently touched magnet(s).
+    // Holding Shift or Ctrl nudges by larger amounts.
+
+    const NUDGE_KEYS = {
+      ArrowUp: 'up', w: 'up', k: 'up',
+      ArrowDown: 'down', s: 'down', j: 'down',
+      ArrowLeft: 'left', a: 'left', h: 'left',
+      ArrowRight: 'right', d: 'right', l: 'right',
+    };
+    function keyDirection(e) {
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      return NUDGE_KEYS[key] || null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const direction = keyDirection(e);
+      if (!direction) return;
+      if (inTextInput()) return;
+      if (e.metaKey || e.altKey) return;
+      const magnets = lastTouchedMagnets();
+      if (magnets.length === 0) return;
+      const step = e.shiftKey ? 10 : (e.ctrlKey ? 5 : 1);
+      const dx = direction === 'left' ? -step : direction === 'right' ? step : 0;
+      const dy = direction === 'up' ? -step : direction === 'down' ? step : 0;
+      raiseMagnets(magnets);
+      const start = magnets.map(m => ({
+        id: m.dataset.magnetId,
+        left: parseFloat(m.style.left),
+        top: parseFloat(m.style.top)
+      }));
+      magnets.forEach(m => {
+        m.style.left = (parseFloat(m.style.left) + dx) + 'px';
+        m.style.top = (parseFloat(m.style.top) + dy) + 'px';
+        updateMinimapDot(m);
+      });
+      if (magnets.some(m => m.classList.contains('fixed'))) saveFixed();
+      pushUndo({ type: 'move', moves: start });
+      e.preventDefault();
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Top buttons
+    document.getElementById('shuffle-btn').addEventListener('click', shuffleWords);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      panX = 0;
+      panY = 0;
+      scale = 1;
+      applyPan();
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Help modal
+    const helpBtn = document.getElementById('help-btn');
+    const helpModal = document.getElementById('help-modal');
+    const helpOverlay = document.getElementById('help-overlay');
+    const helpClose = document.getElementById('help-modal-close');
+
+    function openHelp() {
+      helpModal.classList.add('open');
+      helpOverlay.classList.add('open');
+    }
+
+    function closeHelp() {
+      helpModal.classList.remove('open');
+      helpOverlay.classList.remove('open');
+    }
+
+    helpBtn.addEventListener('click', openHelp);
+    helpClose.addEventListener('click', closeHelp);
+    helpOverlay.addEventListener('click', closeHelp);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHelp();
+    });
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // --- Initialise
+    restoreView();
+    buildKitPanel();
+    restoreFixed();
+
+    if (wordLists[DEFAULT_KIT]) {
+      activateKit(DEFAULT_KIT);
+    } else {
+      // Fall back to the first kit in display order.
+      const first = sortedKits()[0];
+      if (first) {
+        const cb = document.querySelector(`input[data-kit="${first}"]`);
+        if (cb) cb.checked = true;
+        activateKit(first);
+      }
+    }
+
+  </script>
+</body>
+
+</html>

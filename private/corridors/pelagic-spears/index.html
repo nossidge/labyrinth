@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trident tested">
+  <title>The Spear Cuts Through Water</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #01060c;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    main {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .spear {
+      position: absolute;
+      top: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      line-height: 1.05;
+      white-space: pre;
+      animation: rise linear forwards;
+    }
+
+    @keyframes rise {
+      to {
+        top: -100vh;
+      }
+    }
+
+    .spear span {
+      color: rgba(90, 170, 210, 0.55);
+      display: block;
+      width: 42px;
+      text-align: center;
+    }
+
+    .spear .head {
+      color: #c9f3ff;
+      text-shadow: 0 0 8px #6fd6ff, 0 0 14px #3aa8e0;
+    }
+
+    .spear:hover .head {
+      color: #ffffff;
+      text-shadow: 0 0 12px #ffffff, 0 0 22px #8fe3ff;
+    }
+
+    .spear:hover span {
+      color: rgba(150, 220, 255, 0.85);
+    }
+
+    #crt-scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+      background-size: 100% 2px;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="crt-scanlines"></div>
+  <main id="main"></main>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('pelagic-spears');
+
+    const GLYPHS = "｜╎┊⋮∶':.~∴".split('');
+    const main = document.getElementById('main');
+
+    function spawnSpear() {
+      const spear = document.createElement('a');
+      spear.className = 'spear';
+      spear.href = LAB.pageRandomiser.nextOne();
+
+      const len = LAB.randInt(6, 16);
+      const size = LAB.randInt(12, 32);
+      spear.style.left = LAB.rand(0, 98) + 'vw';
+      spear.style.fontSize = size + 'px';
+      spear.style.animationDuration = LAB.rand(2.2, 6) + 's';
+      spear.style.opacity = LAB.rand(0.4, 1);
+
+      const head = document.createElement('span');
+      head.className = 'head';
+      head.innerText = LAB.sample(GLYPHS);
+      spear.appendChild(head);
+
+      for (let i = 0; i < len; i++) {
+        const span = document.createElement('span');
+        span.innerText = LAB.sample(GLYPHS);
+        span.style.opacity = (1 - i / len).toFixed(2);
+        spear.appendChild(span);
+      }
+
+      main.appendChild(spear);
+      spear.addEventListener('animationend', () => spear.remove());
+    }
+
+    function tick() {
+      const count = LAB.randInt(1, 20);
+      for (let i = 0; i < count; i++) spawnSpear();
+      setTimeout(tick, LAB.randInt(90, 260));
+    }
+
+    tick();
+
+  </script>
+</body>
+
+</html>

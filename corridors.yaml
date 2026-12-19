@@ -2541,3 +2541,10 @@ corridors:
     tags: [major, poetry, skeuomorphic, text]
     visual_description: >-
       An infinite fridge door for magnetic poetry. Word tiles from curated magneticpoetry.com word kits can be moved around a pale grey striped fridge background. Drag the background to pan, scroll to zoom, and grab a word to move it around. Lassoing a group of words with the middle mouse button pins them together into a stanza that survives a page refresh, and right-clicking ungroups a stanza back to free words. Stanzas can be cut, copied, and pasted. The left-hand panel toggles word kits on and off and switches the tile colouring, and a minimap in the corner shows where all the words are. Each word is a double-clickable link to a random corridor.
+  - id: pelagic-spears
+    title: Pelagic Spears
+    created: 2026-12-19 22:21
+    links: dynamic
+    tags: [abstract, crt, mobile, unicode]
+    visual_description: >-
+      Vertical cyan spears of unicode glyphs (｜╎┊⋮∶':.~∴) rise from the bottom of a black, deep-water background. They appear like trident slicing through the ocean. Each spear has a random length, size, and speed, and new spears keep spawning from below. Hovering over a spear turns its head white. Every spear is a clickable link to a random corridor.

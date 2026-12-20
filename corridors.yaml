@@ -2548,3 +2548,10 @@ corridors:
     tags: [abstract, crt, mobile, unicode]
     visual_description: >-
       Vertical cyan spears of unicode glyphs (｜╎┊⋮∶':.~∴) rise from the bottom of a black, deep-water background. They appear like trident slicing through the ocean. Each spear has a random length, size, and speed, and new spears keep spawning from below. Hovering over a spear turns its head white. Every spear is a clickable link to a random corridor.
+  - id: each-to-each
+    title: Each To Each
+    created: 2026-12-20 23:46
+    links: dynamic
+    tags: [mobile, poetry, text]
+    visual_description: >-
+      The final three lines of T.S. Eliot's "The Love Song of J. Alfred Prufrock" in large glowing letters above a horizon line. Below the horizon the same lines are mirrored, blurred and dimmed like the reflection in water. Each line is a clickable link to a random corridor.

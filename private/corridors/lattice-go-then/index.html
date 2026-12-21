@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Thee and me">
+  <title>Lattice Go Then</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      background-color: #020204;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* CRT Scanline Effect */
+    body::before {
+      display: block;
+      position: fixed;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+      background-size: 100% 3px;
+      content: " ";
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 1000;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <a href="../index.html">
+    <canvas id="canvas"></canvas>
+  </a>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('lattice-go-then');
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const GRID = 5;
+    const SPACING = 80;
+    const FOCAL = 500;
+
+    let angleX = 0, angleY = 0, angleZ = 0;
+    let winW, winH;
+
+    const points = [];
+    const edges = [];
+
+    // Generate 3D points
+    for (let x = 0; x < GRID; x++) {
+      for (let y = 0; y < GRID; y++) {
+        for (let z = 0; z < GRID; z++) {
+          points.push({
+            x: (x - (GRID - 1) / 2) * SPACING,
+            y: (y - (GRID - 1) / 2) * SPACING,
+            z: (z - (GRID - 1) / 2) * SPACING,
+            linkUrl: LAB.pageRandomiser.nextOne()
+          });
+        }
+      }
+    }
+
+    // Generate edges between adjacent points
+    for (let x = 0; x < GRID; x++) {
+      for (let y = 0; y < GRID; y++) {
+        for (let z = 0; z < GRID; z++) {
+          const idx = x * GRID * GRID + y * GRID + z;
+          if (x < GRID - 1) edges.push([idx, (x + 1) * GRID * GRID + y * GRID + z]);
+          if (y < GRID - 1) edges.push([idx, x * GRID * GRID + (y + 1) * GRID + z]);
+          if (z < GRID - 1) edges.push([idx, x * GRID * GRID + y * GRID + z + 1]);
+        }
+      }
+    }
+
+    function resize() {
+      winW = canvas.width = window.innerWidth;
+      winH = canvas.height = window.innerHeight;
+    }
+
+    function project(px, py, pz) {
+      // Rotate around X
+      let y1 = py * Math.cos(angleX) - pz * Math.sin(angleX);
+      let z1 = py * Math.sin(angleX) + pz * Math.cos(angleX);
+      // Rotate around Y
+      let x2 = px * Math.cos(angleY) + z1 * Math.sin(angleY);
+      let z2 = -px * Math.sin(angleY) + z1 * Math.cos(angleY);
+      // Rotate around Z
+      let x3 = x2 * Math.cos(angleZ) - y1 * Math.sin(angleZ);
+      let y3 = x2 * Math.sin(angleZ) + y1 * Math.cos(angleZ);
+
+      const scale = FOCAL / (FOCAL + z2 + 400);
+      return {
+        x: winW / 2 + x3 * scale,
+        y: winH / 2 + y3 * scale,
+        scale: scale,
+        z: z2,
+      };
+    }
+
+    function tick() {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = 'rgba(2, 2, 4, 0.15)';
+      ctx.fillRect(0, 0, winW, winH);
+      ctx.globalCompositeOperation = 'source-over';
+
+      angleY += 0.005;
+      angleX += 0.002;
+
+      // Project all points
+      const projected = points.map(p => project(p.x, p.y, p.z));
+
+      // Draw edges
+      for (let i = 0; i < edges.length; i++) {
+        const a = projected[edges[i][0]];
+        const b = projected[edges[i][1]];
+        const avgZ = (a.z + b.z) / 2;
+        const alpha = Math.max(0.05, Math.min(0.6, (avgZ + 300) / 600));
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = 'rgba(100, 150, 255, ' + alpha + ')';
+        ctx.lineWidth = Math.max(0.5, a.scale * 1.5);
+        ctx.stroke();
+      }
+
+      // Draw nodes
+      for (let i = 0; i < projected.length; i++) {
+        const p = projected[i];
+        const alpha = Math.max(0.1, Math.min(0.9, (p.z + 300) / 600));
+        const r = Math.max(1, p.scale * 5);
+        const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.003 + i * 0.5);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(180, 200, 255, ' + (alpha * (0.5 + pulse * 0.5)) + ')';
+        ctx.fill();
+
+        // Glow the bright nodes
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(100, 150, 255, ' + (alpha * 0.15) + ')';
+        ctx.fill();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', resize);
+
+    canvas.addEventListener('click', () => {
+      window.location.href = LAB.pageRandomiser.nextOne();
+    });
+
+    resize();
+    tick();
+
+  </script>
+</body>
+
+</html>

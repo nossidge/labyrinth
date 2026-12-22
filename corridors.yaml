@@ -2562,3 +2562,10 @@ corridors:
     tags: [abstract, crt, mobile]
     visual_description: >-
       A 5x5x5 wireframe lattice of blue dots and edges rotates slowly in the centre of a black screen. Perspective projection and depth-faded line weights make nearer edges look brighter and thicker. The whole canvas is a single clickable link to a random corridor.
+  - id: robots
+    title: Robots
+    created: 2026-12-22 10:57
+    links: 7
+    tags: [humour, images, mobile, pop, tech, text]
+    visual_description: >-
+      A silly old website I made in the 2000s. The text contains made up "facts" about robots. Seven navigational links are actually randomised corridor links.

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!--
+An old website I made in my younger and less vulnerable years.
+Archived from the Wayback Machine:
+- https://web-wp.archive.org/web/20210302010824/https://paulswebsitethatisaboutdinosaurs.webs.com/
+A fun little bit of juvenilia.
+There's a Top Gear reference, which is disappointing.
+But there's also a qwantz.com reference, so I think it probably evens out.
+
+Written using https://750words.com on Tuesday, 2010-03-16
+Here's the preface of what I wrote from that day:
+> THE DAY'S WORDS
+> i am at work at the moment and i have to hide the screen when people come.
+> i wonder if the owner of this website is looking at what the people type.
+> i hope that it is not all as bad as this is.
+> maybe i should write a poem about a dinosaur.
+I was supposed to be doing something useful at my desk at an insurance and investments company.
+Just a few months later I quit that office administration job and began a software apprenticeship.
+Perhaps the dullness of that office drudgery is to blame for my subsequent programmatic obsession.
+-->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="they eat fruit and cucumber">
+  <title>Paul's website that is about dinosaurs</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #e6cea2 url("paper.png") repeat scroll 50% 0;
+      color: #6f634e;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      padding-bottom: 60px;
+    }
+
+    #title-bar {
+      position: relative;
+      padding: 20px 0 30px 0;
+      background: #cfa667 url("paper.png") repeat scroll 50% 0;
+      z-index: 3;
+    }
+
+    h1 {
+      margin: 0;
+      padding-top: 10px;
+      color: #596900;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 52px;
+      font-style: italic;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+
+    h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1 a:hover {
+      color: #9d7039;
+    }
+
+    /* Tab navigation */
+    .tabs {
+      position: relative;
+      height: 52px;
+      background: #9d7039 url("paper.png") repeat scroll 60% 10%;
+      border-top: 1px solid rgba(95, 60, 20, 0.2);
+      border-bottom: 1px solid rgba(95, 60, 20, 0.2);
+      z-index: 1;
+    }
+
+    .tabs-inner {
+      display: flex;
+      width: 980px;
+      height: 100%;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    .tab-button {
+      display: flex;
+      padding: 0 28px;
+      color: #fffdf2;
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
+      text-decoration: none;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: bold;
+      font-style: italic;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .tab-button:first-child {
+      border-left: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .tab-button:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-button.active {
+      background: rgba(255, 250, 225, 0.65);
+      color: #fffdf2;
+    }
+
+    .tab-content {
+      display: none;
+      position: relative;
+      width: 1060px;
+      min-height: 560px;
+      margin: 36px auto 0;
+      padding: 42px 33px 48px;
+      background: #f7f3df;
+      z-index: 5;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .tab-content::before,
+    .tab-content::after {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 18px;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      content: "";
+    }
+
+    .tab-content::before {
+      top: -16px;
+      background-image: url("full_body_box_top.png");
+    }
+
+    .tab-content::after {
+      bottom: -18px;
+      background-image: url("full_body_box_bottom.png");
+    }
+
+    #sub-bar {
+      position: relative;
+      height: 59px;
+      margin-bottom: -59px;
+      background: #e0c18a url("paper.png") repeat scroll 50% 0;
+      z-index: -2;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card+.card {
+      margin-top: 44px;
+    }
+
+    .card h2+p {
+      margin-top: 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 2px;
+      color: #657000;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: normal;
+      font-style: italic;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .card .author {
+      margin: 0 0 34px;
+      color: #657000;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-style: italic;
+    }
+
+    p {
+      margin: 0;
+      color: #71634e;
+      font-size: 18px;
+      line-height: 1.68;
+    }
+
+    p.stanza {
+      margin-bottom: 29px;
+    }
+
+    .leaves {
+      position: absolute;
+      top: 90px;
+      right: 30px;
+      width: 500px;
+      height: auto;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @media (max-width: 1300px) {
+      .tabs-inner {
+        width: 90%;
+      }
+
+      .tab-content {
+        width: calc(100% - 60px);
+      }
+    }
+
+    @media (max-width: 700px) {
+      #title-bar {
+        padding: 10px 0 15px 0;
+      }
+
+      h1 {
+        height: auto;
+        min-height: 70px;
+        padding: 10px 20px;
+        font-size: 34px;
+      }
+
+      .tabs {
+        height: auto;
+      }
+
+      .tabs-inner {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .tab-button {
+        height: 45px;
+        padding: 0 12px;
+        font-size: 16px;
+      }
+
+      .leaves {
+        right: 0;
+        top: 95px;
+        width: 300px;
+        opacity: 0.8;
+      }
+
+      .tab-content {
+        width: calc(100% - 30px);
+        margin-top: 30px;
+        padding: 35px 25px 45px;
+      }
+
+      .card {
+        width: 100%;
+      }
+
+      .card h2 {
+        font-size: 25px;
+      }
+
+      .card .author {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div id="title-bar">
+      <h1>
+        <a href="../index.html">Paul's</a>
+        <a href="../index.html">website</a>
+        <a href="../index.html">that</a>
+        <a href="../index.html">is</a>
+        <a href="../index.html">about</a>
+        <a href="../index.html">dinosaurs</a>
+      </h1>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tabs">
+      <div class="tabs-inner">
+        <a class="tab-button active" data-tab="home">Home</a>
+        <a class="tab-button" data-tab="myths">Myths</a>
+        <a class="tab-button" data-tab="species">Species</a>
+        <a class="tab-button" data-tab="poem">Poem</a>
+      </div>
+    </div>
+
+    <div id="sub-bar"></div>
+
+    <img class="leaves" src="leaves.png" alt="">
+
+    <!-- Home tab -->
+    <div id="home" class="tab-content active">
+      <div class="card">
+        <h2>the time of the dinosaurs</h2>
+        <p>
+          Millions of years ago there was a country called "the land before time".
+          Time did not exist as watches had not yet been invented.
+          Back then the world was black and white and all this were fields.
+          In this land there were some really big dragon things but not quite dragons
+          as they could not breathe fire but they looked like dragons.
+          They were called dinosaurs and they were brilliant.
+        </p>
+      </div>
+      <div class="card">
+        <h2>differences between dinosaurs and men</h2>
+        <p>
+          Dinosaurs are different to men.
+          Men only ever have two legs at most (apart from mutants)
+          but dinosaurs can have up to four legs! (apart from dinosaur mutants).
+          Dinosaurs are also more scaly than most humans
+          (but not me because I have psoriasis).
+          Dinosaurs use photosynthesis to create energy from sunlight.
+          This is why tyrannosaurus rexes are green.
+        </p>
+      </div>
+    </div>
+
+    <!-- Myths tab -->
+    <div id="myths" class="tab-content">
+      <div class="card">
+        <h2>myths about dinosaur</h2>
+        <p>
+          There are some unfortunate myths about dinosaurs that I would like to dispel.
+          Some of these are based on facts, but some of these are cruel untruths
+          that actively hurt the cause of dinosaurs. These are the myths:
+        </p>
+      </div>
+      <div class="card">
+        <h2>myth - dinosaurs have no shadow.</h2>
+        <p>
+          FACT - This is a widely reported untruth, but like many myths
+          it is based on a fact. Dinosaurs do have shadows, but do not have earrings.
+          Dinosaurs have never worn earrings ever, even when they are dressed up
+          to go somewhere nice like a restaurant or the theatre.
+        </p>
+      </div>
+      <div class="card">
+        <h2>myth - dinosaurs have no genitalia.</h2>
+        <p>
+          FACT - This is partly true. Female dinosaurs have no genitals, males do.
+          This has been theorised to be the main cause of their eventual extinction,
+          and has long been a source of confusion amongst scientists
+          and frustration amongst dinosaurs.
+        </p>
+      </div>
+      <div class="card">
+        <h2>myth - dinosaurs can't jump.</h2>
+        <p>
+          FACT - This is an outright lie. Dinosaurs can and do jump, especially
+          when surprised. This type of myth only serves to re-enforce the
+          segregation of human and dinosaur by highlighting perceived differences.
+          Okay, so it is the humans who come off better out of this myth,
+          but there is no such thing as a "positive" stereotype.
+        </p>
+      </div>
+      <div class="card">
+        <h2>myth - the loch ness monster (nessie) is a dinosaur.</h2>
+        <p>
+          FACT - She is called Bessie.
+        </p>
+      </div>
+    </div>
+
+    <!-- Species tab -->
+    <div id="species" class="tab-content">
+      <div class="card">
+        <h2>velociraptor</h2>
+        <p>
+          Velociraptors are a type of dinosaur that are really cool.
+          The word comes from two Greek words, "veloci" which means "fast"
+          and "raptor" which means "dinosaur".
+          So if you hear someone say "look out a velociraptor"
+          it means that they are warning you about a fast dinosaur
+          and also that they are Greek.
+          You should be careful of fast dinosaurs because they are fast.
+          You should be careful of Greeks because they are racist.
+          If you can get a fast dinosaur you might be able to ride one
+          but they are smaller than they are in the film so you might squash it.
+        </p>
+      </div>
+      <div class="card">
+        <h2>tyrannosaurus rex</h2>
+        <p>
+          This dinosaur is really big and green and has big teeth.
+          It eats other dinosaurs and would probably eat humans too
+          if it knew how delicious they were.
+          The name of this dinosaur comes from a famous band in the seventies.
+          "Rex" means "king" and "tyrannosaurus" means "of the great big dinosaurs"
+          so together it means "of the great big dinosaurs king"
+          which is actually in the wrong order.
+          T-rexes are really good at crashing through jungles
+          and stomping on anachronistic wooden huts,
+          but are not good at fighting big gorillas or boxing.
+        </p>
+      </div>
+      <div class="card">
+        <h2>stegosaurus</h2>
+        <p>
+          Some say this is a herbivorous quadruped,
+          and that it has a distinctive armour plated body.
+          All we know is it's called the stegosaurus.
+          Stegosauruses are very shy and never reveal their identity.
+          They enjoy motorsports; they have big spikes on their tail
+          that act as spoilers, and plates on their back to help with steering.
+          They used to be black but they had a breakdown and are now white
+          like Michael Jackson except he's dead now so we're not allowed
+          to make fun of him.
+        </p>
+      </div>
+      <div class="card">
+        <h2>diplodocus</h2>
+        <p>
+          Diplodocuses are very big. Bigger than an elephant.
+          Bigger than four elephants.
+          Bigger than four elephants standing on the back of a giant turtle.
+          They're big. Luckily they don't eat you unless you are a plant
+          but they might stomp on you if you get in their way
+          and are not careful or if you are dressed up like a plant for Halloween
+          or some other costume-based event.
+          If you are planning to dress up like a plant you should be careful
+          to ask the host if there are any diplodocuses attending
+          and also make sure they have apple-bobbing because that is my favourite
+          and it is brilliant trust me.
+        </p>
+      </div>
+      <div class="card">
+        <h2>pterodactyl</h2>
+        <p>
+          You need to be careful of pterodactyls because they can fly.
+          When I looked on Wikipedia it said that pterodactyls are not dinosaurs.
+          It said "the term 'dinosaur' is properly restricted
+          to a certain group of terrestrial reptiles" but I have changed it now.
+          That is why Wikipedia is brilliant
+          because I can dispense my knowledge to the world.
+          The article now says "you need to be careful of pterodactyls
+          because they can fly".
+        </p>
+      </div>
+      <div class="card">
+        <h2>triceratops</h2>
+        <p>
+          Triceratopses are boring I don't know why people like them.
+          Four leg three horn hoof feet yawn.
+        </p>
+      </div>
+    </div>
+
+    <!-- Poem tab -->
+    <div id="poem" class="tab-content">
+      <div class="card">
+        <h2>poem about a dinosaur</h2>
+        <div class="author">
+          by Paul Thompson
+        </div>
+        <p class="stanza">
+          oh dinosaur<br>
+          you are bigger than a man<br>
+          you could eat a man if you saw a man<br>
+          if you saw a man coming at you<br>
+          you could eat him<br>
+          just eat him right up<br>
+          but you will never know that
+        </p>
+        <p class="stanza">
+          because dinosaurs and men live in different ages<br>
+          separated by millions of years<br>
+          so you will never meet each other<br>
+          except in that film
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../common/labyrinth.js"></script>
+  <script>
+    const LAB = new Labyrinth('dinosaurs');
+
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tabName = button.getAttribute('data-tab');
+
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabContents.forEach(content => content.classList.remove('active'));
+
+        button.classList.add('active');
+        document.getElementById(tabName).classList.add('active');
+      });
+    });
+  </script>
+</body>
+
+</html>
+
+<!--
+Unfortunately, I wrote nothing else of value on 750words.com
+I didn't end up using it as a daily boredom easer; I made only one other entry.
+My word log for Wednesday, 2010-03-17 is just:
+> THE DAY'S WORDS
+> today is saint patrick's day which is a day all about the irish.
+> did you know that the irish are very tasty?
+> it's true.
+-->

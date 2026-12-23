@@ -2569,3 +2569,10 @@ corridors:
     tags: [humour, images, mobile, pop, tech, text]
     visual_description: >-
       A silly old website I made in the 2000s. The text contains made up "facts" about robots. Seven navigational links are actually randomised corridor links.
+  - id: dinosaurs
+    title: Dinosaurs
+    created: 2026-12-23 01:06
+    links: 6
+    tags: [humour, images, mobile, pop, poetry, text]
+    visual_description: >-
+      A silly old website I made in the 2010s. The text contains made up "facts" about dinosaurs, and a short bad poem. Each of the six words in the title links to a random corridor.
